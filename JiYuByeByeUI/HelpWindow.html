@@ -1,0 +1,222 @@
+﻿<html>
+<head>
+    <title>jiyu byebye 帮助与免责声明</title>
+    <style>
+        html {
+            overflow: hidden;
+            background-color: #f4f6f9;
+        }
+        body {
+            font-family: "Microsoft YaHei UI", "Microsoft YaHei", Tahoma, sans-serif;
+            font-size: 13px;
+            color: #1e293b;
+            margin: 0;
+            padding: 0;
+            flow: horizontal;
+            height: *;
+            background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+        }
+        .catalog {
+            width: 185px;
+            height: *;
+            background-color: #ffffff;
+            border-right: 1px solid #e2e8f0;
+            padding: 16px 12px;
+            flow: vertical;
+            border-spacing: 4px;
+        }
+        .catalog-header {
+            text-align: center;
+            padding-bottom: 12px;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .catalog-header img {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+        }
+        .catalog-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #0f172a;
+            margin-top: 6px;
+        }
+        .catalog a {
+            display: block;
+            padding: 8px 12px;
+            border-radius: 7px;
+            cursor: pointer;
+            text-decoration: none;
+            color: #475569;
+            font-size: 12px;
+            font-weight: bold;
+            transition: background-color linear 100ms, color linear 100ms;
+        }
+        .catalog a:hover {
+            background-color: #f1f5f9;
+            color: #2563eb;
+        }
+        .area {
+            width: *;
+            height: *;
+            overflow-y: scroll;
+            vertical-scrollbar: my-v-scrollbar;
+            padding: 18px 24px;
+        }
+        .page {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 18px 22px;
+            line-height: 1.7;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        }
+        h3 {
+            color: #0f172a;
+            margin-top: 12px;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+        h5 {
+            color: #2563eb;
+            margin-top: 14px;
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+        ul, ol {
+            margin: 6px 0 12px 0;
+            padding-left: 20px;
+        }
+        li {
+            margin-bottom: 5px;
+        }
+        .kbd {
+            display: inline-block;
+            color: #ffffff;
+            background-color: #1e293b;
+            border-radius: 5px;
+            padding: 2px 8px;
+            margin-right: 8px;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+        }
+        .alert {
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border: 1px solid transparent;
+            font-size: 12px;
+        }
+        .alert-warning {
+            color: #92400e;
+            background-color: #fffbeb;
+            border-color: #fde68a;
+        }
+        .alert-info {
+            color: #1e40af;
+            background-color: #eff6ff;
+            border-color: #bfdbfe;
+        }
+        @set my-v-scrollbar {
+            .prev, .next { display: none; }
+            .base, .next-page, .prev-page { background: transparent; border: none; }
+            .slider { background: #cbd5e1; border-radius: 5px; }
+            .slider:hover { background: #94a3b8; }
+            .base { width: 8px; }
+            .corner { background: transparent; }
+        }
+    </style>
+</head>
+<body>
+    <div class="catalog">
+        <div class="catalog-header">
+            <img src="res:logo128.png" />
+            <div class="catalog-title">jiyu byebye 帮助</div>
+        </div>
+        <a data-type="catalog" data-id="guide" style="color: #ff8b0d">使用说明</a>
+        <a data-type="catalog" data-id="pages">各模块说明</a>
+        <a data-type="catalog" data-id="hotkey">快捷键与技巧</a>
+        <a data-type="catalog" data-id="origin">二开开源声明</a>
+        <a data-type="catalog" data-id="disclaimer">免责声明</a>
+    </div>
+
+    <div class="area">
+        <div id="guide" class="page">
+            <h3 style="margin-top:0;">jiyu byebye 使用说明</h3>
+            <p>
+                <b>jiyu byebye</b> 是一款针对极域电子教室学生端（如 V4.0、V6.0 豪华版等）的本地控制辅助与防控制工具。启动后会自动识别极域主进程并注入控制模块，帮助用户在保留广播/黑屏脱离控制的同时，掌握极域对本机的实时行为。
+            </p>
+            <h5>推荐上手步骤</h5>
+            <ol>
+                <li>以管理员权限直接运行主程序，在<b>「概览与控制」</b>页确认状态变为“已开启全面防护”。</li>
+                <li>前往<b>「屏幕伪装」</b>选择“黑屏屏蔽”或“伪造屏幕（指定图片）”，避免真实桌面被监视。</li>
+                <li>如需自定义在教师端展示的名称或隐藏运行清单，可在<b>「身份伪装」</b>中配置并应用。</li>
+                <li>遇到老师开启全屏广播且需要应付巡查时，按 <span class="kbd">Ctrl + Alt + F</span> 即可快速在全屏与窗口模式间切换。</li>
+            </ol>
+            <div class="alert alert-info">
+                <b>提示：</b>所有「高级设置」与「底层与驱动」选项在改动后会即时自动保存生效（其中涉及驱动、安装路径和注入方式的参数需重启极域或重启本软件生效）。
+            </div>
+        </div>
+
+        <div id="pages" class="page" style="display: none;">
+            <h3 style="margin-top:0;">各功能模块说明</h3>
+            <ul>
+                <li><b>概览与控制</b>：查看极域进程状态、<b>极域连接透视</b>（教师端 IP、当前上报显示名、锁定/监视状态）与<b>教师端动作雷达</b>（实时告警查看屏幕、远控键鼠、拉取程序/网页列表、远程运行等动作）。</li>
+                <li><b>防护策略</b>：集中管理广播窗口置顶、严格全屏窗口拦截、远程键鼠拦截、远程执行命令确认/静默拦截、防结束进程与防关闭窗口策略。</li>
+                <li><b>屏幕伪装</b>：设置允许正常监视、黑屏屏蔽或发送自定义图片作为伪造屏幕数据。</li>
+                <li><b>身份伪装</b>：在极域进程内存内局部伪装设备名、登录用户名、网卡硬件 MAC，并可屏蔽正在运行程序列表与浏览网址历史的上报（不影响本机系统真实配置）。</li>
+                <li><b>实用工具</b>：极域解锁密码读取/解密、卸载网络控制驱动、进程查找与结束、系统电源与定时关机。</li>
+                <li><b>局域网 UDP</b>：扫描网段主机、探测极域监听端口与测试发送协议报文。</li>
+                <li><b>高级设置 / 底层与驱动</b>：窗口置顶、托盘图标、全局快捷键、内核驱动启停（32位）、注入方式（远程线程注入/钩子注入）、结束进程模式与检测间隔，全部改动即时生效。</li>
+                <li><b>控制台日志</b>：查看调试运行日志，直接输入或点击快捷命令执行。</li>
+            </ul>
+        </div>
+
+        <div id="hotkey" class="page" style="display: none;">
+            <h3 style="margin-top:0;">快捷键与常见问题</h3>
+            <h5><span class="kbd">Ctrl + Alt + D</span> 快速显示 / 隐藏主界面</h5>
+            <p>一键隐藏或唤出 jiyu byebye 窗口；也可在托盘图标双击恢复界面。</p>
+            <h5><span class="kbd">Ctrl + Alt + F</span> 紧急全屏切换</h5>
+            <p>快速将已窗口化的广播或黑屏窗口还原为全屏覆盖，再按一次恢复脱离控制。</p>
+            <h5>常见问题</h5>
+            <ul>
+                <li><b>如何安全退出？</b>请点击左下角「安全退出软件」或托盘菜单「退出」，选择分离或结束后退出，避免直接强杀触发防保护重启。</li>
+                <li><b>用户名和 MAC 伪装何时生效？</b>极域在刚连接频道时读取一次硬件与账户信息，修改后点击「保存并重启极域」即可从登录握手阶段彻底生效。</li>
+            </ul>
+        </div>
+
+        <div id="origin" class="page" style="display: none;">
+            <h3 style="margin-top:0;">软件介绍与二次开发声明</h3>
+            <p>
+                <b>jiyu byebye V2</b>（作者：<b>xia0yang</b>，项目地址：<a href="https://github.com/0yng/jiyu-byebye">https://github.com/0yng/jiyu-byebye</a>）基于开源项目 <b>JiYuTrainer</b>（原作者：<b>imengyu / 快乐的梦鱼</b>，MIT 协议，原仓库：<a href="https://github.com/imengyu/JiYuTrainer">https://github.com/imengyu/JiYuTrainer</a>）二次开发而来，遵循 MIT 协议并保留原作者署名。
+            </p>
+            <h5>V2 主要更新</h5>
+            <ul>
+                <li>加上了<b>教师端动作雷达</b>和<b>极域连接状态透视</b>，能直接看到连接的老师端 IP、上报显示名和老师端操作记录。</li>
+                <li>独立出<b>屏幕伪装</b>（允许监视、黑屏屏蔽、用指定图片假装桌面）和<b>身份伪装</b>（内存改设备名、用户名、MAC，屏蔽进程和网页历史上报）专栏。</li>
+                <li>把以前的高级设置弹窗并入左侧菜单，所有参数改完直接生效，英文选项换成了中文说明。</li>
+                <li>更名为 <b>jiyu byebye V2</b>，换了软件和消息通知图标，去掉了联网更新模块和独立指令弹窗，重写了帮助和免责声明。</li>
+            </ul>
+        </div>
+
+        <div id="disclaimer" class="page" style="display: none;">
+            <h3 style="margin-top:0; color:#dc2626;">免责声明</h3>
+            <div class="alert alert-warning">
+                <b>请在使用前仔细阅读：</b><br/>
+                1. 本软件仅面向 Windows 系统钩子机制学习、网络协议分析、教学机房环境运维排查及已获明确授权的本地测试。<br/>
+                2. 严禁将本软件用于破坏正常课堂教学秩序、考试作弊、绕过合规管控或对他人设备实施未授权操作。<br/>
+                3. 本软件按“现状”提供，不作任何明示或暗示的担保；因使用或滥用本软件所造成的一切直接或间接后果（包括数据丢失、系统异常或纪律/法律责任），均由使用者本人自行承担。<br/>
+                4. 本软件禁止用于任何商业售卖或打包牟利；如继续运行本软件，即视为您完全理解并同意本免责声明全部内容。
+            </div>
+        </div>
+    </div>
+
+    <script type="text/tiscript">
+        function self.ready()
+        {
+            view.docunmentComplete();
+        }
+    </script>
+</body>
+</html>

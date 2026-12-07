@@ -1,0 +1,2776 @@
+﻿<html>
+<head>
+    <title>jiyu byebye</title>
+    <style>
+        html {
+            background: transparent;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: "Microsoft YaHei UI", "Microsoft YaHei", Tahoma, sans-serif;
+            font-size: 13px;
+            color: #1e293b;
+            margin: 0;
+            padding: 0;
+            opacity: 0.25;
+            transition: opacity linear 150ms;
+        }
+        body.shown {
+            opacity: 1;
+        }
+        body.minize {
+            transition: opacity linear 100ms;
+            opacity: 0.25;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes pageEnter {
+            from { opacity: 0.15; transform: translate(0, 8dip); }
+            to { opacity: 1.0; transform: translate(0, 0); }
+        }
+        @keyframes radarPulse {
+            0% { opacity: 0.45; transform: scale(0.96); }
+            50% { opacity: 1.0; transform: scale(1.06); }
+            100% { opacity: 0.45; transform: scale(0.96); }
+        }
+        @keyframes radarItemIn {
+            from { opacity: 0.0; transform: translate(-8dip, 0); }
+            to { opacity: 1.0; transform: translate(0, 0); }
+        }
+
+        .window-box {
+            width: 820px;
+            height: 540px;
+            margin: 20px;
+            border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.30);
+            background: linear-gradient(145deg, #f1f5f9 0%, #e0e7ff 100%);
+            overflow: hidden;
+            flow: horizontal;
+            position: relative;
+        }
+
+        /* ========== Startup Loading Overlay ========== */
+        .startup-loader {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+            z-index: 80;
+            flow: vertical;
+            vertical-align: middle;
+            horizontal-align: center;
+            text-align: center;
+            opacity: 1;
+            transition: opacity linear 240ms;
+        }
+        .startup-loader.hidden {
+            opacity: 0;
+        }
+        .loader-logo {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.22);
+        }
+        .loader-ring {
+            width: 24px;
+            height: 24px;
+            border: 3px solid #dbeafe;
+            border-top-color: #2563eb;
+            border-radius: 50%;
+            animation: spin 760ms linear infinite;
+            margin: 10px auto 0 auto;
+        }
+        .loader-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #0f172a;
+        }
+        .loader-sub {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        /* ========== Left Sidebar ========== */
+        .sidebar {
+            width: 196px;
+            height: *;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            border-right: 1px solid #e2e8f0;
+            flow: vertical;
+        }
+
+        .brand-box {
+            padding: 15px 14px 12px 14px;
+            border-bottom: 1px solid #f1f5f9;
+            flow: horizontal;
+            vertical-align: middle;
+            border-spacing: 10px;
+            cursor: move;
+        }
+        .brand-logo {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            transition: transform linear 140ms;
+        }
+        .brand-box:hover .brand-logo {
+            transform: scale(1.06);
+        }
+        .brand-text {
+            width: *;
+            flow: vertical;
+        }
+        .brand-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #0f172a;
+        }
+        .brand-ver {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 2px;
+        }
+
+        .sidebar-status-pill {
+            margin: 10px 12px 6px 12px;
+            padding: 7px 10px;
+            border-radius: 8px;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            flow: horizontal;
+            vertical-align: middle;
+            border-spacing: 8px;
+            transition: border-color linear 120ms, background-color linear 120ms;
+        }
+        .status-dot {
+            display: block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #94a3b8;
+        }
+        .status-dot.ok {
+            background-color: #10b981;
+            animation: radarPulse 2200ms ease-in-out infinite;
+        }
+        .status-dot.warn { background-color: #f59e0b; }
+        .status-dot.idle { background-color: #64748b; }
+        .sidebar-status-label {
+            display: block;
+            font-size: 12px;
+            font-weight: bold;
+            color: #334155;
+            width: *;
+            white-space: nowrap;
+        }
+
+        .nav-list {
+            height: *;
+            padding: 6px 10px;
+            flow: vertical;
+            border-spacing: 3px;
+            overflow-y: auto;
+            vertical-scrollbar: my-v-scrollbar;
+        }
+
+        .nav-item {
+            display: block;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border-left: 3px solid transparent;
+            color: #475569;
+            text-decoration: none;
+            cursor: pointer;
+            flow: horizontal;
+            vertical-align: middle;
+            border-spacing: 9px;
+            transition: background-color linear 120ms, color linear 120ms, padding-left linear 120ms, border-color linear 120ms;
+        }
+        .nav-item:hover {
+            background-color: #eff6ff;
+            color: #0f172a;
+            padding-left: 15px;
+        }
+        .nav-item.active {
+            background-color: #e0edff;
+            border-left-color: #2563eb;
+            color: #1d4ed8;
+            font-weight: bold;
+        }
+        .nav-icon {
+            width: 15px;
+            height: 15px;
+            display: block;
+            fill: #64748b;
+            transition: fill linear 120ms;
+        }
+        .nav-item:hover .nav-icon {
+            fill: #2563eb;
+        }
+        .nav-item.active .nav-icon {
+            fill: #1d4ed8;
+        }
+
+        .sidebar-footer {
+            padding: 10px 12px;
+            border-top: 1px solid #f1f5f9;
+            flow: horizontal;
+            border-spacing: 6px;
+        }
+        .sidebar-footer-btn {
+            display: block;
+            width: *;
+            text-align: center;
+            padding: 7px 8px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            color: #475569;
+            transition: background-color linear 120ms, border-color linear 120ms, color linear 120ms, transform linear 80ms;
+        }
+        .sidebar-footer-btn:hover {
+            background-color: #fee2e2;
+            border-color: #fecaca;
+            color: #dc2626;
+        }
+        .sidebar-footer-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* ========== Right Main Content ========== */
+        .main-col {
+            width: *;
+            height: *;
+            flow: vertical;
+        }
+
+        .titlebar {
+            height: 48px;
+            background-color: rgba(255, 255, 255, 0.96);
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0 14px 0 20px;
+            flow: horizontal;
+            vertical-align: middle;
+            border-spacing: 8px;
+        }
+        .titlebar-drag {
+            width: *;
+            height: *;
+            flow: horizontal;
+            vertical-align: middle;
+            border-spacing: 8px;
+            cursor: move;
+        }
+        .page-heading {
+            font-size: 14px;
+            font-weight: bold;
+            color: #0f172a;
+        }
+        .page-sub {
+            font-size: 11px;
+            color: #94a3b8;
+        }
+
+        .pill-btn {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            border: 1px solid #e2e8f0;
+            background-color: #f8fafc;
+            color: #475569;
+            transition: opacity linear 100ms, transform linear 80ms, box-shadow linear 100ms;
+        }
+        .pill-btn.running {
+            background-color: #ecfdf5;
+            border-color: #a7f3d0;
+            color: #059669;
+        }
+        .pill-btn.stopped {
+            background-color: #fef3c7;
+            border-color: #fde68a;
+            color: #d97706;
+        }
+        .pill-btn:hover {
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.10);
+        }
+        .pill-btn:active {
+            transform: scale(0.96);
+        }
+
+        .win-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            display: block;
+            text-align: center;
+            line-height: 28px;
+            cursor: pointer;
+            color: #64748b;
+            background-color: transparent;
+            text-decoration: none;
+            padding: 6px;
+            box-sizing: border-box;
+            transition: background-color linear 100ms, transform linear 80ms;
+        }
+        .win-btn:hover {
+            background-color: #f1f5f9;
+        }
+        .win-btn:active {
+            transform: scale(0.92);
+        }
+        .win-btn.active {
+            background-color: #dbeafe;
+        }
+        .win-btn.close:hover {
+            background-color: #fee2e2;
+        }
+        .win-btn svg {
+            width: 15px;
+            height: 15px;
+            display: block;
+            fill: #64748b;
+            transition: fill linear 100ms;
+        }
+        .win-btn:hover svg { fill: #0f172a; }
+        .win-btn.active svg { fill: #2563eb; }
+        .win-btn.close:hover svg { fill: #dc2626; }
+
+        /* ========== Pages Area ========== */
+        .pages-viewport {
+            width: *;
+            height: *;
+            overflow-y: auto;
+            vertical-scrollbar: my-v-scrollbar;
+            padding: 16px 20px;
+            background: linear-gradient(155deg, #f8fafc 0%, #eff6ff 55%, #f5f3ff 100%);
+        }
+
+        .page {
+            display: none;
+            flow: vertical;
+            border-spacing: 12px;
+        }
+        .page.active {
+            display: block;
+            animation: pageEnter 190ms ease-out;
+        }
+
+        /* Cards & Sections */
+        .card {
+            background-color: rgba(255, 255, 255, 0.96);
+            border: 1px solid #e2e8f0;
+            border-radius: 11px;
+            padding: 14px 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            transition: border-color linear 130ms, box-shadow linear 130ms, transform linear 120ms;
+        }
+        .card:hover {
+            border-color: #cbd5e1;
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.08);
+            transform: translate(0, -1dip);
+        }
+        .card-header {
+            flow: horizontal;
+            vertical-align: middle;
+            margin-bottom: 10px;
+            border-spacing: 8px;
+        }
+        .card-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: #0f172a;
+            width: *;
+        }
+        .card-desc {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 2px;
+            margin-bottom: 10px;
+        }
+
+        /* Hero Status Card */
+        .hero-card {
+            border-radius: 12px;
+            padding: 16px 18px;
+            margin-bottom: 12px;
+            color: #ffffff;
+            background: linear-gradient(135deg, #475569 0%, #334155 100%);
+            flow: horizontal;
+            vertical-align: middle;
+            border-spacing: 14px;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+            transition: transform linear 120ms, box-shadow linear 120ms;
+        }
+        .hero-card:hover {
+            transform: translate(0, -1dip);
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.18);
+        }
+        .hero-card.state-work {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        .hero-card.state-warn {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+        .hero-card.state-notwork {
+            background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+        }
+        .hero-icon-wrap {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            background-color: #ffffff;
+        }
+        .hero-svg {
+            width: 26px;
+            height: 26px;
+            margin: 10px;
+            display: block;
+            fill: #475569;
+        }
+        .state-work .hero-svg { fill: #059669; }
+        .state-warn .hero-svg { fill: #d97706; }
+        .state-notwork .hero-svg { fill: #475569; }
+        .hero-body {
+            width: *;
+            flow: vertical;
+        }
+        .hero-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #ffffff;
+        }
+        .hero-subtitle {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.92);
+            margin-top: 4px;
+            line-height: 1.45;
+        }
+        .hero-subtitle a {
+            color: #fef08a;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+        .hero-badge {
+            padding: 5px 10px;
+            border-radius: 999px;
+            background-color: rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        /* Connection Peek Grid */
+        .conn-grid {
+            flow: horizontal;
+            border-spacing: 6px;
+            width: *;
+            height: max-content;
+        }
+        .conn-tile {
+            width: *;
+            height: max-content;
+            min-height: 30px;
+            padding: 5px 9px;
+            border-radius: 8px;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            flow: vertical;
+            overflow: hidden;
+            transition: border-color linear 100ms, background-color linear 100ms;
+        }
+        .conn-tile:hover {
+            border-color: #93c5fd;
+            background-color: #eff6ff;
+        }
+        .conn-k {
+            width: *;
+            height: 14px;
+            line-height: 14px;
+            font-size: 10px;
+            color: #64748b;
+            white-space: nowrap;
+        }
+        .conn-v {
+            width: *;
+            height: 17px;
+            line-height: 17px;
+            font-size: 12px;
+            font-weight: bold;
+            color: #0f172a;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .card-actions {
+            flow: horizontal;
+            vertical-align: middle;
+            border-spacing: 6px;
+            width: max-content;
+            white-space: nowrap;
+        }
+        .radar-check-lbl {
+            width: max-content;
+            white-space: nowrap;
+            font-size: 11px;
+            color: #475569;
+            cursor: pointer;
+        }
+
+        /* Compact Home Cards */
+        #page_home .hero-card {
+            padding: 9px 14px;
+            margin-bottom: 7px;
+        }
+        #page_home .card {
+            padding: 8px 13px;
+            margin-bottom: 7px;
+        }
+        #page_home .card-header {
+            margin-bottom: 5px;
+        }
+        #page_home .info-grid {
+            border-spacing: 4px;
+        }
+        /* Radar Feed */
+        #radar_list {
+            height: 62px;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 5px 7px;
+            overflow-y: scroll;
+            vertical-scrollbar: my-v-scrollbar;
+            flow: vertical;
+            border-spacing: 4px;
+        }
+        .radar-empty {
+            color: #94a3b8;
+            font-size: 12px;
+            padding: 8px 4px;
+        }
+        .radar-item {
+            padding: 6px 9px;
+            border-radius: 6px;
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-left: 3px solid #3b82f6;
+            flow: horizontal;
+            vertical-align: middle;
+            border-spacing: 8px;
+            font-size: 12px;
+            animation: radarItemIn 160ms ease-out;
+        }
+        .radar-item.warn { border-left-color: #f59e0b; }
+        .radar-item.danger { border-left-color: #ef4444; background-color: #fef2f2; }
+        .radar-item.ok { border-left-color: #10b981; }
+        .radar-time {
+            font-family: Consolas, monospace;
+            font-size: 11px;
+            color: #64748b;
+            white-space: nowrap;
+        }
+        .radar-tag {
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: bold;
+            background-color: #dbeafe;
+            color: #1d4ed8;
+            white-space: nowrap;
+        }
+        .radar-item.warn .radar-tag { background-color: #fef3c7; color: #b45309; }
+        .radar-item.danger .radar-tag { background-color: #fee2e2; color: #b91c1c; }
+        .radar-item.ok .radar-tag { background-color: #d1fae5; color: #047857; }
+        .radar-msg {
+            width: *;
+            color: #1e293b;
+        }
+
+        /* Buttons */
+        .btn-row {
+            flow: horizontal-wrap;
+            border-spacing: 8px;
+        }
+        .btn {
+            display: inline-block;
+            width: max-content;
+            white-space: nowrap;
+            padding: 7px 14px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            border: 1px solid #cbd5e1;
+            background-color: #ffffff;
+            color: #334155;
+            transition: background-color linear 100ms, border-color linear 100ms, box-shadow linear 100ms, transform linear 80ms;
+        }
+        .btn:hover {
+            background-color: #f8fafc;
+            border-color: #94a3b8;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+        }
+        .btn:active {
+            transform: scale(0.97);
+        }
+        .btn-primary {
+            background-color: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
+        }
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+            border-color: #1d4ed8;
+        }
+        .btn-success {
+            background-color: #10b981;
+            border-color: #10b981;
+            color: #ffffff;
+        }
+        .btn-success:hover {
+            background-color: #059669;
+            border-color: #059669;
+        }
+        .btn-warning {
+            background-color: #f59e0b;
+            border-color: #f59e0b;
+            color: #ffffff;
+        }
+        .btn-warning:hover {
+            background-color: #d97706;
+            border-color: #d97706;
+        }
+        .btn-danger {
+            background-color: #ef4444;
+            border-color: #ef4444;
+            color: #ffffff;
+        }
+        .btn-danger:hover {
+            background-color: #dc2626;
+            border-color: #dc2626;
+        }
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 11px;
+        }
+
+        /* Key-Value Info Rows */
+        .info-grid {
+            flow: vertical;
+            border-spacing: 8px;
+        }
+        .info-row {
+            flow: horizontal;
+            vertical-align: middle;
+            border-spacing: 10px;
+            font-size: 12px;
+        }
+        .info-label {
+            width: 96px;
+            color: #64748b;
+        }
+        .info-val {
+            width: *;
+            color: #0f172a;
+            font-weight: bold;
+            word-break: break-all;
+        }
+
+        /* Form / Settings Rows */
+        .setting-list {
+            flow: vertical;
+            border-spacing: 6px;
+        }
+        .setting-row {
+            padding: 8px 10px;
+            border-radius: 8px;
+            background-color: #f8fafc;
+            border: 1px solid #f1f5f9;
+            flow: horizontal;
+            vertical-align: middle;
+            border-spacing: 10px;
+            transition: border-color linear 110ms, background-color linear 110ms;
+        }
+        .setting-row:hover {
+            border-color: #cbd5e1;
+            background-color: #f1f5f9;
+        }
+        .setting-info {
+            width: *;
+            flow: vertical;
+        }
+        .setting-name {
+            font-size: 12px;
+            font-weight: bold;
+            color: #1e293b;
+        }
+        .setting-hint {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 2px;
+        }
+
+        input[type="checkbox"], input[type="radio"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+        .radio-card {
+            padding: 9px 12px;
+            border-radius: 8px;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            flow: horizontal;
+            vertical-align: middle;
+            border-spacing: 10px;
+            cursor: pointer;
+            transition: border-color linear 120ms, background-color linear 120ms;
+        }
+        .radio-card:hover {
+            border-color: #93c5fd;
+            background-color: #f0f9ff;
+        }
+        .radio-card.selected {
+            background-color: #eff6ff;
+            border-color: #3b82f6;
+        }
+        .preview-box {
+            margin-top: 10px;
+            padding: 12px;
+            border: 1px dashed #cbd5e1;
+            border-radius: 8px;
+            background-color: #f8fafc;
+            text-align: center;
+        }
+        .preview-box img {
+            max-width: 100%;
+            max-height: 150px;
+            border-radius: 6px;
+        }
+
+        input[type="text"], input[type="number"], textarea, select {
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 6px 9px;
+            font-size: 12px;
+            font-family: "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+            color: #0f172a;
+            background-color: #ffffff;
+            transition: border-color linear 100ms;
+        }
+        input[type="text"]:focus, input[type="number"]:focus, textarea:focus, select:focus {
+            border-color: #2563eb;
+        }
+
+        .form-inline {
+            flow: horizontal;
+            vertical-align: middle;
+            border-spacing: 8px;
+            margin-bottom: 8px;
+        }
+
+        .result-banner {
+            padding: 9px 12px;
+            border-radius: 7px;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            font-size: 12px;
+            color: #334155;
+            margin-top: 8px;
+            flow: horizontal;
+            vertical-align: middle;
+            border-spacing: 8px;
+        }
+        .result-banner.success {
+            background-color: #ecfdf5;
+            border-color: #a7f3d0;
+            color: #065f46;
+        }
+        .result-banner.warn {
+            background-color: #fffbeb;
+            border-color: #fde68a;
+            color: #92400e;
+        }
+
+        /* Console & Logs */
+        #status_area {
+            height: 220px;
+            background-color: #0f172a;
+            color: #e2e8f0;
+            border-radius: 8px;
+            padding: 10px 12px;
+            overflow: scroll;
+            vertical-scrollbar: my-dark-v-scrollbar;
+            horizontal-scrollbar: my-dark-h-scrollbar;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 12px;
+        }
+        .log-line {
+            white-space: pre;
+            line-height: 1.5;
+        }
+        .log-text { color: #e2e8f0; }
+        .log-info { color: #38bdf8; }
+        .log-warn { color: #fbbf24; }
+        .log-error { color: #f87171; }
+
+        .chip-list {
+            flow: horizontal-wrap;
+            border-spacing: 6px;
+            margin-top: 8px;
+        }
+        .cmd-chip {
+            display: inline-block;
+            width: max-content;
+            white-space: nowrap;
+            padding: 4px 9px;
+            border-radius: 6px;
+            background-color: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            font-family: Consolas, monospace;
+            font-size: 11px;
+            color: #334155;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background-color linear 100ms, border-color linear 100ms, color linear 100ms;
+        }
+        .cmd-chip:hover {
+            background-color: #dbeafe;
+            border-color: #93c5fd;
+            color: #1d4ed8;
+        }
+
+        /* UDP Result Log */
+        #udp_result_list {
+            height: 92px;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 7px;
+            padding: 8px 10px;
+            overflow-y: scroll;
+            vertical-scrollbar: my-v-scrollbar;
+            font-size: 12px;
+            color: #334155;
+        }
+
+        /* Hotkey Row */
+        .hotkey-group {
+            flow: horizontal;
+            vertical-align: middle;
+            border-spacing: 8px;
+        }
+        .hotkey-group label {
+            font-size: 12px;
+            color: #334155;
+            cursor: pointer;
+        }
+
+        /* Toast & Modals */
+        .toast-bar {
+            display: none;
+            position: absolute;
+            bottom: 18px;
+            left: 220px;
+            right: 24px;
+            background-color: #0f172a;
+            color: #ffffff;
+            padding: 10px 16px;
+            border-radius: 8px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+            font-size: 12px;
+            z-index: 40;
+            cursor: pointer;
+        }
+        .toast-bar.shown {
+            display: block;
+            animation: pageEnter 150ms ease-out;
+        }
+
+        .modal-mask {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(15, 23, 42, 0.45);
+            z-index: 50;
+        }
+        .modal-mask.shown {
+            display: block;
+            animation: pageEnter 140ms ease-out;
+        }
+        .modal-box {
+            width: 400px;
+            margin: 130px auto 0 auto;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.3);
+            padding: 18px 20px;
+        }
+        .modal-title {
+            font-size: 15px;
+            font-weight: bold;
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
+        .modal-body {
+            font-size: 12px;
+            color: #475569;
+            line-height: 1.6;
+            margin-bottom: 16px;
+            max-height: 180px;
+            overflow-y: auto;
+            vertical-scrollbar: my-v-scrollbar;
+        }
+        .modal-actions {
+            text-align: right;
+            flow: horizontal;
+            border-spacing: 8px;
+            horizontal-align: right;
+        }
+
+        .badge-tag {
+            display: inline-block;
+            width: max-content;
+            white-space: nowrap;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: bold;
+            background-color: #e0f2fe;
+            color: #0369a1;
+        }
+        .badge-tag.warn {
+            background-color: #fef3c7;
+            color: #b45309;
+        }
+        .badge-tag.ok {
+            background-color: #d1fae5;
+            color: #047857;
+        }
+
+        .doc-list {
+            margin: 4px 0 8px 0;
+            padding-left: 18px;
+            font-size: 12px;
+            color: #334155;
+            line-height: 1.65;
+        }
+        .doc-list li {
+            margin-bottom: 4px;
+        }
+
+        /* Scrollbars */
+        @set my-v-scrollbar {
+            .prev, .next { display: none; }
+            .base, .next-page, .prev-page { background: transparent; border: none; }
+            .slider { background: #cbd5e1; border-radius: 5px; border: 2px solid transparent; }
+            .slider:hover { background: #94a3b8; }
+            .base { width: 8px; }
+            .corner { background: transparent; }
+        }
+        @set my-dark-v-scrollbar {
+            .prev, .next { display: none; }
+            .base, .next-page, .prev-page { background: transparent; border: none; }
+            .slider { background: #334155; border-radius: 5px; }
+            .slider:hover { background: #475569; }
+            .base { width: 8px; }
+            .corner { background: transparent; }
+        }
+        @set my-dark-h-scrollbar {
+            .prev, .next { display: none; }
+            .base, .next-page, .prev-page { background: transparent; border: none; }
+            .slider { background: #334155; border-radius: 5px; }
+            .slider:hover { background: #475569; }
+            .base { height: 8px; }
+            .corner { background: transparent; }
+        }
+    </style>
+</head>
+<body>
+    <div class="window-box" id="wnd">
+        <!-- Startup Loading Splash -->
+        <div class="startup-loader" id="startup_loader">
+            <img class="loader-logo" src="res:logo128.png" />
+            <div class="loader-title">jiyu byebye</div>
+            <div class="loader-sub">正在加载控制界面与防护引擎...</div>
+            <div class="loader-ring"></div>
+        </div>
+
+        <!-- Left Navigation Sidebar -->
+        <div class="sidebar">
+            <div class="brand-box" id="sidebar_brand">
+                <img class="brand-logo" src="res:logo128.png" />
+                <div class="brand-text">
+                    <div class="brand-title">jiyu byebye</div>
+                    <div class="brand-ver" id="sidebar_version">V2</div>
+                </div>
+            </div>
+
+            <div class="sidebar-status-pill" title="当前反控制状态">
+                <span class="status-dot idle" id="sidebar_state_dot"></span>
+                <span class="sidebar-status-label" id="sidebar_state_text">初始化中</span>
+            </div>
+
+            <div class="nav-list">
+                <a class="nav-item active" data-page="home" id="nav_home" href="#">
+                    <svg class="nav-icon" viewBox="0 0 24 24"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/></svg>
+                    <span>概览与雷达</span>
+                </a>
+                <a class="nav-item" data-page="protect" id="nav_protect" href="#">
+                    <svg class="nav-icon" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+                    <span>防护策略</span>
+                </a>
+                <a class="nav-item" data-page="monitor" id="nav_monitor" href="#">
+                    <svg class="nav-icon" viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h7v2H8v2h8v-2h-2v-2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12zM8 15l2.5-3.2 1.8 2.2 2.5-3.3L18 15H8z"/></svg>
+                    <span>屏幕伪装</span>
+                </a>
+                <a class="nav-item" data-page="identity" id="nav_identity" href="#">
+                    <svg class="nav-icon" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-11 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm6 11H5v-1c0-2 4-3.1 6-3.1s6 1.1 6 3.1v1zm4-4h-6v-2h6v2zm0-4h-6V8h6v2z"/></svg>
+                    <span>身份伪装</span>
+                </a>
+                <a class="nav-item" data-page="tools" id="nav_tools" href="#">
+                    <svg class="nav-icon" viewBox="0 0 24 24"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg>
+                    <span>实用工具</span>
+                </a>
+                <a class="nav-item" data-page="network" id="nav_network" href="#">
+                    <svg class="nav-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                    <span>局域网测控</span>
+                </a>
+                <a class="nav-item" data-page="settings" id="nav_settings" href="#">
+                    <svg class="nav-icon" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+                    <span>高级设置</span>
+                </a>
+                <a class="nav-item" data-page="engine" id="nav_engine" href="#">
+                    <svg class="nav-icon" viewBox="0 0 24 24"><path d="M9 2v2H7v2H5v2H3v2h2v4H3v2h2v2h2v2h2v2h2v-2h2v2h2v-2h2v-2h2v-2h2v-2h-2v-4h2V8h-2V6h-2V4h-2V2h-2v2h-2V2H9zm0 6h6v8H9V8z"/></svg>
+                    <span>底层与驱动</span>
+                </a>
+                <a class="nav-item" data-page="console" id="nav_console" href="#">
+                    <svg class="nav-icon" viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM7.5 16.5L6.1 15.1 9.2 12 6.1 8.9 7.5 7.5 12 12l-4.5 4.5zM18 16h-6v-2h6v2z"/></svg>
+                    <span>控制台日志</span>
+                </a>
+                <a class="nav-item" data-page="about" id="nav_about" href="#">
+                    <svg class="nav-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                    <span>帮助与关于</span>
+                </a>
+            </div>
+
+            <div class="sidebar-footer">
+                <a href="#" class="sidebar-footer-btn" id="btn_safe_exit_side">安全退出软件</a>
+            </div>
+        </div>
+
+        <!-- Right Content Column -->
+        <div class="main-col">
+            <!-- Top Titlebar -->
+            <div class="titlebar">
+                <div class="titlebar-drag" id="title-area">
+                    <span class="page-heading" id="header_page_title">概览与雷达</span>
+                    <span class="page-sub" id="header_page_sub">极域连接透视、教师端动作雷达与一键脱控</span>
+                </div>
+
+                <a href="#" class="pill-btn running" id="btn_worker_pill" title="点击启用或暂停监控控制器">控制器运行中</a>
+                <a href="#" class="win-btn" id="btn_top" title="窗口置顶">
+                    <svg viewBox="0 0 24 24"><path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z"/></svg>
+                </a>
+                <a href="#" class="win-btn" id="btn_min" title="最小化">
+                    <svg viewBox="0 0 24 24"><path d="M5 11h14v2H5z"/></svg>
+                </a>
+                <a href="#" class="win-btn close" id="btn_close" title="隐藏到托盘">
+                    <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+                </a>
+            </div>
+
+            <!-- Scrollable Pages Container -->
+            <div class="pages-viewport">
+
+                <!-- PAGE 1: HOME / OVERVIEW & RADAR -->
+                <div class="page active" id="page_home">
+                    <div class="hero-card state-notwork" id="status_card">
+                        <div class="hero-icon-wrap">
+                            <svg class="hero-svg" viewBox="0 0 24 24"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/></svg>
+                        </div>
+                        <div class="hero-body">
+                            <div class="hero-title" id="status_text_main">正在初始化...</div>
+                            <div class="hero-subtitle" id="status_text_more">正在检测极域电子教室运行状态</div>
+                        </div>
+                        <div class="hero-badge" id="status_protect">未受控制</div>
+                    </div>
+
+                    <!-- JiYu Connection Telemetry Card -->
+                    <div class="card" id="card_conn_info">
+                        <div class="card-header">
+                            <div class="card-title">极域连接状态透视</div>
+                            <div class="card-actions">
+                                <span class="badge-tag" id="badge_lock_state">广播未激活</span>
+                                <a href="#" class="btn btn-sm" id="btn_refresh_conn">刷新同步</a>
+                            </div>
+                        </div>
+                        <div class="conn-grid">
+                            <div class="conn-tile" id="tile_teacher_ip">
+                                <div class="conn-k">教师端 IP</div>
+                                <div class="conn-v" id="conn_teacher_ip">未检测到频道</div>
+                            </div>
+                            <div class="conn-tile" id="tile_display_name">
+                                <div class="conn-k">教师端显示名</div>
+                                <div class="conn-v" id="conn_display_name">-</div>
+                            </div>
+                            <div class="conn-tile" id="tile_policy_state">
+                                <div class="conn-k">监视 / 远控</div>
+                                <div class="conn-v" id="conn_policy_state">-</div>
+                            </div>
+                            <div class="conn-tile" id="tile_privacy_state">
+                                <div class="conn-k">进程 / 网页上报</div>
+                                <div class="conn-v" id="conn_privacy_state">-</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Teacher Action Radar Card -->
+                    <div class="card" id="card_radar">
+                        <div class="card-header">
+                            <div class="card-title">教师端动作雷达</div>
+                            <div class="card-actions">
+                                <input type="checkbox" id="check_radar_toast" checked="checked" />
+                                <label for="check_radar_toast" class="radar-check-lbl">弹窗提示</label>
+                                <span class="badge-tag" id="badge_radar_count">0 条记录</span>
+                                <a href="#" class="btn btn-sm" id="btn_clear_radar">清空</a>
+                            </div>
+                        </div>
+                        <div id="radar_list">
+                            <div class="radar-empty" id="radar_empty_hint">雷达监听中：当教师端查看屏幕、拉取进程/网页列表、远程控制或广播锁屏时将实时显示在此</div>
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin-bottom:0;">
+                        <div class="card-header">
+                            <div class="card-title">快捷操作与主程序信息</div>
+                            <a href="#" class="btn btn-sm" id="btn_locate_jiyu">手动定位主程序</a>
+                        </div>
+                        <div class="btn-row" style="margin-bottom:8px;">
+                            <a href="#" class="btn btn-primary" id="btn_toggle_worker">暂停控制器</a>
+                            <a href="#" class="btn btn-danger" id="btn_kill" style="display:none;">杀死极域进程</a>
+                            <a href="#" class="btn btn-success" id="btn_restart">启动极域进程</a>
+                            <a href="#" class="btn btn-warning" id="btn_fake_full">紧急全屏切换</a>
+                            <a href="#" class="btn" id="btn_hide_tray">隐藏到托盘</a>
+                        </div>
+                        <div class="info-grid">
+                            <div class="info-row">
+                                <span class="info-label">极域运行状态</span>
+                                <span class="info-val" id="home_run_state">未运行</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">主进程 PID</span>
+                                <span class="info-val" id="status_jiyu_pid">-</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">程序路径</span>
+                                <span class="info-val" id="status_jiyu_path">未找到极域电子教室</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAGE 2: PROTECTION POLICIES -->
+                <div class="page" id="page_protect">
+                    <div class="card">
+                        <div class="card-title">广播与窗口脱控</div>
+                        <div class="card-desc">控制极域广播窗口、黑屏窗口及全屏遮挡行为</div>
+                        <div class="setting-list">
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-name">允许屏幕广播窗口置顶</div>
+                                    <div class="setting-hint">开启后可在广播窗口菜单选择置顶，默认不允许置顶以免遮挡操作</div>
+                                </div>
+                                <input type="checkbox" id="check_allow_top" />
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-name">启用严格窗口控制模式</div>
+                                    <div class="setting-hint">不仅控制屏幕广播与黑屏窗口，极域的其他全屏窗口也会一并解除置顶与全屏</div>
+                                </div>
+                                <input type="checkbox" id="check_auto_include_full" />
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-name">隐藏极域端控制输出窗口</div>
+                                    <div class="setting-hint">隐藏注入模块在屏幕左上角显示的调试输出悬浮窗</div>
+                                </div>
+                                <input type="checkbox" id="check_hide_virus_wnd" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">远程控制防护</div>
+                        <div class="card-desc">阻断教师端对本机鼠标与键盘的远程接管（屏幕监视模式请前往左侧「屏幕伪装」页面设置）</div>
+                        <div class="setting-list">
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-name">允许教师控制你的电脑</div>
+                                    <div class="setting-hint">取消勾选后可防止教师通过极域远程移动鼠标或输入键盘</div>
+                                </div>
+                                <input type="checkbox" id="check_allow_control" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">远程命令、进程与关闭拦截</div>
+                        <div class="card-desc">防御教师端下发执行程序、命令行指令、强杀进程与关闭窗口操作</div>
+                        <div class="setting-list">
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-name">监控极域运行程序</div>
+                                    <div class="setting-hint">教师端远程运行程序时弹出确认窗口，由你决定允许或阻止</div>
+                                </div>
+                                <input type="checkbox" id="check_allow_op" />
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-name">禁止极域运行程序（静默拦截）</div>
+                                    <div class="setting-hint">直接静默拦截极域启动任何程序或命令行，不再弹窗提醒</div>
+                                </div>
+                                <input type="checkbox" id="check_band_op" />
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-name">禁止极域结束进程</div>
+                                    <div class="setting-hint">防止教师端通过极域强制关闭你电脑上正在运行的软件</div>
+                                </div>
+                                <input type="checkbox" id="check_probit_terminate_process" />
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-name">禁止极域关闭窗口</div>
+                                    <div class="setting-hint">防止教师端通过极域发送关闭窗口消息</div>
+                                </div>
+                                <input type="checkbox" id="check_probit_close_window" />
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-name">不客气模式（失败时自动强杀极域）</div>
+                                    <div class="setting-hint">若注入或脱控操作失败，直接强制清除极域进程（谨慎开启）</div>
+                                </div>
+                                <input type="checkbox" id="check_auto_force_kill" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="btn-row" style="margin-bottom: 6px;">
+                        <a href="#" class="btn btn-primary" id="btn_save_protect">保存并应用策略</a>
+                        <a href="#" class="btn" id="btn_reset_protect">恢复默认设置</a>
+                    </div>
+                </div>
+
+                <!-- PAGE 3: SCREEN SPOOF / MONITOR MODE -->
+                <div class="page" id="page_monitor">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">教师端监视处理模式</div>
+                            <span class="badge-tag" id="badge_monitor_mode">允许监视</span>
+                        </div>
+                        <div class="card-desc">选择当教师端查看缩略图或监视你屏幕时返回的画面内容</div>
+                        <div class="setting-list">
+                            <div class="radio-card" id="card_mon_allow" data-mode="allow">
+                                <input type="radio" name="monitor_mode" id="radio_mon_allow" value="allow" />
+                                <div class="setting-info">
+                                    <div class="setting-name">允许正常监视</div>
+                                    <div class="setting-hint">不做任何拦截，教师端实时看到你的真实屏幕画面</div>
+                                </div>
+                            </div>
+                            <div class="radio-card" id="card_mon_black" data-mode="black">
+                                <input type="radio" name="monitor_mode" id="radio_mon_black" value="black" />
+                                <div class="setting-info">
+                                    <div class="setting-name">直接黑屏屏蔽</div>
+                                    <div class="setting-hint">阻断抓屏与图像编码，教师端看到黑屏或无画面</div>
+                                </div>
+                            </div>
+                            <div class="radio-card" id="card_mon_fake" data-mode="fake">
+                                <input type="radio" name="monitor_mode" id="radio_mon_fake" value="fake" />
+                                <div class="setting-info">
+                                    <div class="setting-name">伪造屏幕（发送指定图片）</div>
+                                    <div class="setting-hint">劫持抓屏数据并替换为下方选择的图片（如写代码/做题截图），自动按屏幕分辨率缩放填充</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card" id="card_fake_image_cfg">
+                        <div class="card-title">伪造屏幕图片设置</div>
+                        <div class="card-desc">支持 PNG / JPG / BMP 格式图片，建议提前截取一张当前分辨率的正常学习桌面图</div>
+                        <div class="form-inline" style="margin-bottom:0;">
+                            <input type="text" id="input_fake_image" placeholder="请选择用于伪造发送的图片文件路径" style="width:*;" readonly="readonly" />
+                            <a href="#" class="btn btn-primary" id="btn_browse_fake_img">选择图片</a>
+                            <a href="#" class="btn" id="btn_clear_fake_img">清除</a>
+                        </div>
+                        <div class="preview-box" id="fake_preview_box">
+                            <span id="fake_preview_empty" style="font-size:12px; color:#94a3b8;">暂未选择图片</span>
+                            <img id="fake_img_preview" style="display:none;" />
+                        </div>
+                    </div>
+
+                    <div class="btn-row" style="margin-bottom: 6px;">
+                        <a href="#" class="btn btn-primary" id="btn_save_monitor">保存并立即应用</a>
+                        <a href="#" class="btn" id="btn_reset_monitor">恢复默认</a>
+                    </div>
+                </div>
+
+                <!-- PAGE 4: IDENTITY & REPORT SPOOF -->
+                <div class="page" id="page_identity">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">本机真实系统信息参考</div>
+                            <div class="btn-row">
+                                <span class="badge-tag" id="badge_identity_state">未启用伪装</span>
+                                <a href="#" class="btn btn-sm" id="btn_refresh_identity">刷新读取</a>
+                            </div>
+                        </div>
+                        <div class="info-grid">
+                            <div class="info-row">
+                                <span class="info-label">真实设备名</span>
+                                <span class="info-val" id="real_comp_name">读取中...</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">真实用户名</span>
+                                <span class="info-val" id="real_user_name">读取中...</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">网卡物理地址</span>
+                                <span class="info-val" id="real_mac_addr">读取中...</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">本机局域网 IP</span>
+                                <span class="info-val" id="real_local_ip">读取中...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">设备身份信息伪装</div>
+                        <div class="card-desc">仅在极域学生端进程内存内生效，不会改动本机系统真实配置与注册表</div>
+                        <div class="setting-list">
+                            <div class="setting-row" style="flow:vertical; align-items:stretch; border-spacing:6px;">
+                                <div style="flow:horizontal; vertical-align:middle; border-spacing:10px;">
+                                    <div class="setting-info">
+                                        <div class="setting-name">伪装设备名 / 课堂显示名</div>
+                                        <div class="setting-hint">接管系统计算机名读取与极域名称同步协议，保存后尝试实时通知教师端更新（限 31 字符）</div>
+                                    </div>
+                                    <input type="checkbox" id="check_spoof_name" />
+                                </div>
+                                <div class="form-inline" style="margin-bottom:0;">
+                                    <input type="text" id="input_spoof_name" maxlength="31" placeholder="输入自定义设备名，如 DESKTOP-STU08" style="width:*;" />
+                                    <a href="#" class="btn btn-sm" id="btn_gen_dev_name">随机生成</a>
+                                </div>
+                            </div>
+
+                            <div class="setting-row" style="flow:vertical; align-items:stretch; border-spacing:6px;">
+                                <div style="flow:horizontal; vertical-align:middle; border-spacing:10px;">
+                                    <div class="setting-info">
+                                        <div class="setting-name">伪装系统登录用户名</div>
+                                        <div class="setting-hint">拦截系统当前用户名查询接口，当极域以登录用户名模式登记时生效</div>
+                                    </div>
+                                    <input type="checkbox" id="check_spoof_user" />
+                                </div>
+                                <div class="form-inline" style="margin-bottom:0;">
+                                    <input type="text" id="input_spoof_user" maxlength="63" placeholder="输入自定义用户名，如 Student" style="width:*;" />
+                                    <a href="#" class="btn btn-sm" id="btn_gen_user_name">随机生成</a>
+                                </div>
+                            </div>
+
+                            <div class="setting-row" style="flow:vertical; align-items:stretch; border-spacing:6px;">
+                                <div style="flow:horizontal; vertical-align:middle; border-spacing:10px;">
+                                    <div class="setting-info">
+                                        <div class="setting-name">伪装网卡物理地址（MAC）</div>
+                                        <div class="setting-hint">改写极域读取适配器信息接口返回的硬件地址，建议格式 XX-XX-XX-XX-XX-XX</div>
+                                    </div>
+                                    <input type="checkbox" id="check_spoof_mac" />
+                                </div>
+                                <div class="form-inline" style="margin-bottom:0;">
+                                    <input type="text" id="input_spoof_mac" maxlength="17" placeholder="例如 02-1A-2B-3C-4D-5E" style="width:*;" />
+                                    <a href="#" class="btn btn-sm" id="btn_gen_mac">随机生成</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">活动记录上报拦截</div>
+                        <div class="card-desc">阻止极域后台向教师端上报你正在运行的程序与浏览网页历史</div>
+                        <div class="setting-list">
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-name">屏蔽正在运行的程序列表上报</div>
+                                    <div class="setting-hint">拦截程序清单上传函数，教师端查看你正在运行的软件时显示为空</div>
+                                </div>
+                                <input type="checkbox" id="check_hide_applist" />
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-name">屏蔽正在浏览的网页列表上报</div>
+                                    <div class="setting-hint">拦截网页历史上传函数，教师端无法查看你当前打开的网页记录</div>
+                                </div>
+                                <input type="checkbox" id="check_hide_weblist" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="result-banner" style="margin-top:0; margin-bottom:12px;">
+                        <span>说明：设备名修改后支持即时热推送到教师端；用户名与 MAC 在极域启动阶段读取较多，修改后建议点击“保存并重启极域”。IP 地址由底层网络连接决定，不支持伪造为他人 IP。</span>
+                    </div>
+
+                    <div class="btn-row" style="margin-bottom: 6px;">
+                        <a href="#" class="btn btn-primary" id="btn_save_identity">保存并应用</a>
+                        <a href="#" class="btn btn-warning" id="btn_save_restart_identity">保存并重启极域</a>
+                        <a href="#" class="btn" id="btn_reset_identity">恢复默认</a>
+                    </div>
+                </div>
+
+                <!-- PAGE 5: TOOLS -->
+                <div class="page" id="page_tools">
+                    <div class="card">
+                        <div class="card-title">极域密码破解与读取</div>
+                        <div class="card-desc">读取极域电子教室的卸载密码 / 解锁密码</div>
+                        <div class="btn-row">
+                            <a href="#" class="btn btn-primary" id="btn_pwd_decrypt">解密读取（极域 6.0+）</a>
+                            <a href="#" class="btn" id="btn_pwd_legacy">注册表读取（老版本）</a>
+                        </div>
+                        <div class="result-banner" id="pwd_result_box" style="display:none;">
+                            <span style="width:*;" id="pwd_result_text"></span>
+                            <a href="#" class="btn btn-sm" id="btn_copy_pwd" style="display:none;">复制密码</a>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">网络控制解除</div>
+                        <div class="card-desc">卸载极域网络控制驱动，解除教师端断网与网页限制（每次开机执行一次即可）</div>
+                        <div class="btn-row">
+                            <a href="#" class="btn btn-warning" id="btn_unload_netfilter">卸载网络控制驱动</a>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">进程查找与结束工具</div>
+                        <div class="card-desc">无需命令行，直接通过进程名查询进程号或按进程号结束指定进程</div>
+                        <div class="form-inline">
+                            <input type="text" id="tool_proc_name" value="StudentMain.exe" placeholder="输入进程名，如 StudentMain.exe" style="width: 210px;" />
+                            <a href="#" class="btn" id="btn_find_proc">查找进程号</a>
+                            <span id="tool_find_res" style="font-size:12px; color:#64748b;"></span>
+                        </div>
+                        <div class="form-inline" style="margin-bottom:0;">
+                            <input type="number" id="tool_proc_pid" placeholder="输入目标进程号" style="width: 130px;" />
+                            <input type="checkbox" id="tool_kill_force" />
+                            <label for="tool_kill_force" style="font-size:12px; color:#334155;">使用驱动强杀</label>
+                            <a href="#" class="btn btn-danger" id="btn_kill_proc">结束进程</a>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">极域注入端控制</div>
+                        <div class="card-desc">直接向极域进程内的注入控制模块发送底层指令</div>
+                        <div class="btn-row">
+                            <a href="#" class="btn" id="btn_op_boom">内部强制退出极域（爆破）</a>
+                            <a href="#" class="btn" id="btn_op_quit">安全分离控制模块</a>
+                            <a href="#" class="btn btn-danger" id="btn_op_unload_virus">强制卸载注入模块</a>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">系统电源与定时关机</div>
+                        <div class="card-desc">支持常规关机重启、绕过拦截的内核级电源操作，以及定时关机倒计时</div>
+                        <div class="btn-row" style="margin-bottom: 10px;">
+                            <a href="#" class="btn" id="btn_pwr_shutdown">立即关机</a>
+                            <a href="#" class="btn" id="btn_pwr_reboot">立即重启</a>
+                            <a href="#" class="btn btn-danger" id="btn_pwr_kshutdown">内核强制关机</a>
+                            <a href="#" class="btn btn-warning" id="btn_pwr_kreboot">内核强制重启</a>
+                        </div>
+                        <div class="form-inline" style="margin-bottom:0;">
+                            <span style="font-size:12px; color:#475569;">定时关机（秒）：</span>
+                            <input type="number" id="tool_shut_sec" value="60" style="width: 90px;" />
+                            <a href="#" class="btn btn-primary btn-sm" id="btn_shut_start">设定倒计时</a>
+                            <a href="#" class="btn btn-sm" id="btn_shut_cancel">取消定时</a>
+                            <span class="badge-tag warn" id="shut_countdown" style="display:none;">剩余 0 秒</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAGE 6: NETWORK / UDP -->
+                <div class="page" id="page_network">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">局域网环境与主机探测</div>
+                            <div class="btn-row">
+                                <a href="#" class="btn btn-sm" id="btn_net_detect_port">探测极域端口</a>
+                                <a href="#" class="btn btn-sm" id="btn_net_scan_ip">扫描在线主机</a>
+                            </div>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">本机局域网 IP</span>
+                            <span class="info-val" id="net_local_ips">检测中...</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">局域网协议指令测试（仅限授权环境测试）</div>
+                        <div class="card-desc">向局域网内指定测试主机发送文本提示、测试命令或电源指令（原理参考 ht0Ruial）</div>
+                        <div class="form-inline">
+                            <span style="width:70px; font-size:12px; color:#475569;">目标地址</span>
+                            <input type="text" id="udp_ip" placeholder="如 192.168.1.101，多个用英文逗号分隔" style="width:*;" />
+                            <span style="font-size:12px; color:#475569;">端口</span>
+                            <input type="number" id="udp_port" value="4705" style="width:76px;" />
+                        </div>
+                        <div class="form-inline">
+                            <span style="width:70px; font-size:12px; color:#475569;">发送消息</span>
+                            <input type="text" id="udp_msg" placeholder="输入文本消息（100字以内）" style="width:*;" />
+                            <a href="#" class="btn btn-primary btn-sm" id="btn_udp_send_msg">发送文字</a>
+                        </div>
+                        <div class="form-inline">
+                            <span style="width:70px; font-size:12px; color:#475569;">执行命令</span>
+                            <input type="text" id="udp_cmd" placeholder="如 C:\Windows\system32\notepad.exe" style="width:*;" />
+                            <a href="#" class="btn btn-warning btn-sm" id="btn_udp_send_cmd">发送命令</a>
+                        </div>
+                        <div class="btn-row" style="margin-bottom:10px;">
+                            <a href="#" class="btn btn-danger btn-sm" id="btn_udp_shutdown">测试关机</a>
+                            <a href="#" class="btn btn-warning btn-sm" id="btn_udp_reboot">测试重启</a>
+                        </div>
+                        <div id="udp_result_list">
+                            <div>等待发送指令...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAGE 7: ADVANCED SETTINGS (INSTANT APPLY) -->
+                <div class="page" id="page_settings">
+                    <div class="result-banner success" style="margin-top:0; margin-bottom:12px;">
+                        <span>本页所有高级设置修改后自动保存并即时生效，无需手动点击保存按钮。</span>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">控制器与界面行为</div>
+                        <div class="setting-list">
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-name">启用后台防控制监控器</div>
+                                    <div class="setting-hint">负责周期检测并接管极域窗口与进程；非调试场景不建议关闭</div>
+                                </div>
+                                <input type="checkbox" id="check_worker_enabled" class="instant-setting" />
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-name">主窗口保持置顶</div>
+                                    <div class="setting-hint">始终保持 jiyu byebye 窗口位于最前端</div>
+                                </div>
+                                <input type="checkbox" id="check_topmost" class="instant-setting" />
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-name">隐藏任务栏/托盘图标</div>
+                                    <div class="setting-hint">开启后即时隐藏系统托盘图标，可通过下方快捷键随时呼出主窗口</div>
+                                </div>
+                                <input type="checkbox" id="check_no_tray" class="instant-setting" />
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-name">强制安装在当前目录</div>
+                                    <div class="setting-hint">在 U 盘或移动磁盘运行时不复制副本到系统临时目录（重启本软件生效）</div>
+                                </div>
+                                <input type="checkbox" id="check_force_current_dir" class="instant-setting" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">全局快捷键配置</div>
+                        <div class="card-desc">任意勾选或切换按键后立即重新注册热键并生效</div>
+                        <div class="setting-list">
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-name">快速显示 / 隐藏主窗口</div>
+                                    <div class="setting-hint">默认：Ctrl + Alt + D</div>
+                                </div>
+                                <div class="hotkey-group">
+                                    <input type="checkbox" id="hk_show_ctrl" class="instant-setting" /><label for="hk_show_ctrl">Ctrl</label>
+                                    <input type="checkbox" id="hk_show_alt" class="instant-setting" /><label for="hk_show_alt">Alt</label>
+                                    <input type="checkbox" id="hk_show_shift" class="instant-setting" /><label for="hk_show_shift">Shift</label>
+                                    <select id="hk_show_key" class="instant-setting" style="width:74px;"></select>
+                                </div>
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-name">紧急全屏切换</div>
+                                    <div class="setting-hint">默认：Ctrl + Alt + F</div>
+                                </div>
+                                <div class="hotkey-group">
+                                    <input type="checkbox" id="hk_full_ctrl" class="instant-setting" /><label for="hk_full_ctrl">Ctrl</label>
+                                    <input type="checkbox" id="hk_full_alt" class="instant-setting" /><label for="hk_full_alt">Alt</label>
+                                    <input type="checkbox" id="hk_full_shift" class="instant-setting" /><label for="hk_full_shift">Shift</label>
+                                    <select id="hk_full_key" class="instant-setting" style="width:74px;"></select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="btn-row" style="margin-bottom:6px;">
+                        <a href="#" class="btn" id="btn_reset_settings">恢复全部默认设置</a>
+                    </div>
+                </div>
+
+                <!-- PAGE 8: LOW-LEVEL ENGINE & DRIVER (REPLACES LEGACY CONFIG DIALOG) -->
+                <div class="page" id="page_engine">
+                    <div class="result-banner success" style="margin-top:0; margin-bottom:12px;">
+                        <span>已将原“传统高级参数框”的全部配置合并至此，改动即自动保存生效。</span>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">内核驱动与自我保护</div>
+                            <span class="badge-tag" id="badge_driver_state">检测中</span>
+                        </div>
+                        <div class="card-desc" id="driver_os_hint">内核驱动仅支持 32 位系统，64 位系统将自动禁用</div>
+                        <div class="setting-list" style="margin-bottom:10px;">
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-name">禁用软件内核驱动</div>
+                                    <div class="setting-hint">若系统出现蓝屏或驱动兼容冲突请勾选此项</div>
+                                </div>
+                                <input type="checkbox" id="check_disable_driver" class="instant-setting" />
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-name">驱动层自我保护（仅 32 位系统有效）</div>
+                                    <div class="setting-hint">阻止极域或任务管理器从应用层强行结束本软件进程</div>
+                                </div>
+                                <input type="checkbox" id="check_self_protect" class="instant-setting" />
+                            </div>
+                        </div>
+                        <div class="btn-row">
+                            <a href="#" class="btn btn-sm" id="btn_drv_load">手动加载驱动</a>
+                            <a href="#" class="btn btn-sm" id="btn_drv_unload">手动卸载驱动</a>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">注入方式、结束模式与看门狗参数</div>
+                        <div class="card-desc">调整底层进程注入策略、杀进程方式与防重启守护拦截</div>
+                        <div class="setting-list">
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-name">模块注入方式</div>
+                                    <div class="setting-hint">远程线程注入（通用推荐） / 钩子模块替换注入（替换极域组件，需重启极域）</div>
+                                </div>
+                                <select id="sel_inject_mode" class="instant-setting" style="width:170px;">
+                                    <option value="RemoteThread">远程线程注入</option>
+                                    <option value="HookDllStub">钩子模块替换注入</option>
+                                </select>
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-name">结束进程方式</div>
+                                    <div class="setting-hint">常规接口 / 内核态底层接口（推荐） / 驱动强杀模式（仅 32 位）</div>
+                                </div>
+                                <select id="sel_kill_mode" class="instant-setting" style="width:170px;">
+                                    <option value="TerminateProcess">常规结束进程</option>
+                                    <option value="NtTerminateProcess">底层内核态结束</option>
+                                    <option value="KernelMode">驱动强杀模式</option>
+                                </select>
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-name">窗口防控制检测间隔（毫秒）</div>
+                                    <div class="setting-hint">周期扫描极域广播/黑屏窗口的间隔（范围 1000 - 10000，默认 3100，修改后即时重设定时器）</div>
+                                </div>
+                                <input type="number" id="input_ck_interval" class="instant-setting" value="3100" style="width:90px;" />
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-name">强力禁用看门狗</div>
+                                    <div class="setting-hint">屏蔽极域内部定时自检与异常拉起守护机制</div>
+                                </div>
+                                <input type="checkbox" id="check_force_disable_watchdog" class="instant-setting" />
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-name">同时注入极域守护进程（MasterHelper）</div>
+                                    <div class="setting-hint">向极域辅助守护进程注入控制模块，增强防看门狗拉起与按键拦截</div>
+                                </div>
+                                <input type="checkbox" id="check_inject_master" class="instant-setting" />
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-name">同时注入 64 位辅助进程（ProcHelper64）</div>
+                                    <div class="setting-hint">针对 64 位 Windows 系统下的极域进程保护辅助程序进行注入</div>
+                                </div>
+                                <input type="checkbox" id="check_inject_prochelper64" class="instant-setting" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="btn-row" style="margin-bottom:6px;">
+                        <a href="#" class="btn" id="btn_reset_engine">恢复全部默认设置</a>
+                    </div>
+                </div>
+
+                <!-- PAGE 9: CONSOLE & LOGS -->
+                <div class="page" id="page_console">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">实时运行日志</div>
+                            <a href="#" class="btn btn-sm" id="btn_clear_log">清空视图</a>
+                        </div>
+                        <div id="status_area"></div>
+                        <div class="form-inline" style="margin-top:10px; margin-bottom:0;">
+                            <input type="text" id="input_cmd" placeholder="输入调试指令（回车或点击执行），如 killst、rerunst、version" style="width:*;" />
+                            <a href="#" class="btn btn-primary" id="link_runcmd">执行命令</a>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">快捷指令面板</div>
+                        <div class="card-desc">点击指令标签即可立即执行或自动填入输入框</div>
+                        <div class="chip-list">
+                            <a href="#" class="cmd-chip" data-cmd="killst" data-run="1">结束极域进程</a>
+                            <a href="#" class="cmd-chip" data-cmd="rerunst" data-run="1">启动极域进程</a>
+                            <a href="#" class="cmd-chip" data-cmd="ss" data-run="1">内部强制退出</a>
+                            <a href="#" class="cmd-chip" data-cmd="ckend" data-run="1">安全分离极域</a>
+                            <a href="#" class="cmd-chip" data-cmd="uj" data-run="1">强制卸载注入</a>
+                            <a href="#" class="cmd-chip" data-cmd="whereisi" data-run="1">查看程序路径</a>
+                            <a href="#" class="cmd-chip" data-cmd="version" data-run="1">查看当前版本</a>
+                            <a href="#" class="cmd-chip" data-cmd="findps StudentMain.exe" data-run="0">查询极域进程号</a>
+                            <a href="#" class="cmd-chip" data-cmd="kill " data-run="0">按进程号结束</a>
+                            <a href="#" class="cmd-chip" data-cmd="sst 60" data-run="0">60秒定时关机</a>
+                            <a href="#" class="cmd-chip" data-cmd="unloaddrv" data-run="1">手动卸载驱动</a>
+                            <a href="#" class="cmd-chip" data-cmd="floaddrv" data-run="1">手动加载驱动</a>
+                            <a href="#" class="cmd-chip" data-cmd="inspector" data-run="1">界面调试检查</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAGE 10: ABOUT & HELP (COMPLETELY REWRITTEN) -->
+                <div class="page" id="page_about">
+                    <div class="card" style="text-align:center; padding: 20px 16px;">
+                        <img src="res:logo128.png" style="width:72px; height:72px; border-radius:18px; box-shadow:0 6px 16px rgba(37, 99, 235, 0.22);" />
+                        <div style="font-size:18px; font-weight:bold; color:#0f172a; margin-top:10px;">jiyu byebye</div>
+                        <div style="font-size:12px; color:#64748b; margin-top:4px;">极域学生端本地脱控 · 屏幕/身份伪装 · 教师端动作雷达</div>
+                        <div style="margin-top:8px;">
+                            <span class="badge-tag" id="about_version_tag">版本 V2</span>
+                            <span class="badge-tag" style="margin-left:6px;">作者：xia0yang</span>
+                        </div>
+                        <div class="btn-row" style="margin-top:14px; horizontal-align:center;">
+                            <a href="#" class="btn btn-primary" id="link_help">打开独立帮助窗口</a>
+                            <a href="#" class="btn" id="btn_github">访问原开源项目 (GitHub)</a>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">软件介绍与二开声明</div>
+                        <div class="card-desc">jiyu byebye V2 · 作者 xia0yang</div>
+                        <div style="font-size:12px; color:#334155; line-height:1.72;">
+                            <b>jiyu byebye V2</b>（作者：<b>xia0yang</b>，项目仓库：<a href="#" id="link_v2_repo" style="color:#2563eb;">https://github.com/0yng/jiyu-byebye</a>）是一个给极域电子教室学生端用的本地脱控和反制工具。<br/>
+                            <b>二次开发声明：</b>本软件基于开源项目 <b>JiYuTrainer</b>（原作者：<b>imengyu / 快乐的梦鱼</b>，MIT 开源协议，原仓库：<a href="#" id="link_upstream" style="color:#2563eb;">https://github.com/imengyu/JiYuTrainer</a>）二次开发而来，遵循 MIT 协议并保留原作者署名。<br/>
+                            <b>V2 主要更新：</b><br/>
+                            1. 加上了<b>教师端动作雷达</b>和<b>极域连接状态透视</b>，首页直接显示老师端 IP、上报显示名，以及老师查看屏幕、拉取清单、远控等动作。<br/>
+                            2. 独立出<b>屏幕伪装</b>（允许监视、黑屏屏蔽、用指定图片伪装桌面）和<b>身份伪装</b>（内存改设备名、用户名、MAC，屏蔽进程和网页历史上报）专栏。<br/>
+                            3. 以前的高级设置弹窗并入左侧菜单，所有开关改完直接生效，注入模式等英文选项换成了中文说明。<br/>
+                            4. 更名为 jiyu byebye V2，换了软件和消息通知图标，去掉联网更新和独立指令弹窗，重写帮助和免责声明。
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">使用帮助文档</div>
+                        <div class="card-desc">各模块快速上手与常见操作指引</div>
+                        <ol class="doc-list">
+                            <li><b>概览与雷达</b>：实时显示极域连接状态、教师端 IP、当前上报显示名，并在教师端查看屏幕、拉取软件/网页清单或远控时发出雷达告警。</li>
+                            <li><b>防护策略</b>：管理广播窗口解除全屏与置顶、远程键鼠拦截、远程执行命令/关机拦截及防结束进程策略。</li>
+                            <li><b>屏幕伪装</b>：独立选择“允许监视”“黑屏屏蔽”或“发送指定图片作为伪造屏幕”。</li>
+                            <li><b>身份伪装</b>：仅在极域内存内替换计算机名/课堂显示名、用户名、MAC 地址，并可屏蔽进程清单和网页历史上报，不影响系统本身配置。</li>
+                            <li><b>高级设置与底层与驱动</b>：所有选项支持修改即自动保存生效；涉及驱动、安装目录与注入方式的参数在重启软件或重启极域后生效。</li>
+                            <li><b>全局热键</b>：默认 <span class="badge-tag">Ctrl+Alt+D</span> 快速显隐窗口，<span class="badge-tag">Ctrl+Alt+F</span> 紧急恢复/退出全屏伪装。</li>
+                        </ol>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title" style="color:#dc2626;">免责声明</div>
+                        <div class="result-banner warn" style="margin-top:4px; margin-bottom:0;">
+                            <span style="line-height:1.65;">
+                                1. 本软件仅用于 Windows 系统机制研究、网络协议分析、教学机房环境排查与已获明确授权的本地测试。<br/>
+                                2. 严禁用于干扰正常教学秩序、考试作弊或任何未经授权的计算机/网络操作；因使用本软件产生的一切后果均由使用者本人承担。<br/>
+                                3. 禁止将本开源二次开发软件用于商业倒卖，传播时请保留原开源项目署名与本免责声明。
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">运行环境与安全退出</div>
+                        <div class="info-grid" style="margin-bottom:10px;">
+                            <div class="info-row">
+                                <span class="info-label">程序路径</span>
+                                <span class="info-val" id="about_app_path">-</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">配置文件</span>
+                                <span class="info-val" id="about_ini_path">-</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">系统架构</span>
+                                <span class="info-val" id="about_os_arch">-</span>
+                            </div>
+                        </div>
+                        <div class="btn-row">
+                            <a href="#" class="btn btn-warning" id="btn_about_safe_exit">安全退出程序</a>
+                            <a href="#" class="btn btn-danger" id="link_uninstall">从此计算机卸载 jiyu byebye</a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Toast Tip -->
+        <div class="toast-bar" id="tooltip_fast"></div>
+
+        <!-- Common Message Modal -->
+        <div class="modal-mask" id="modal_common">
+            <div class="modal-box">
+                <div class="modal-title" id="common_message_title">提示</div>
+                <div class="modal-body" id="common_message_text">内容</div>
+                <div class="modal-actions">
+                    <a href="#" class="btn btn-primary" id="common_message_close">我知道了</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Safe Exit Modal -->
+        <div class="modal-mask" id="modal_exit">
+            <div class="modal-box">
+                <div class="modal-title">极域正在运行，确认退出？</div>
+                <div class="modal-body">
+                    当前正在控制极域，直接强行关闭主程序会触发防杀保护重启。你可以选择结束极域后安全退出，或分离控制后退出。
+                </div>
+                <div class="modal-actions">
+                    <a href="#" class="btn" id="exit_message_close">取消</a>
+                    <a href="#" class="btn btn-warning" id="exit_message_end_ctl_and_exit">分离极域退出</a>
+                    <a href="#" class="btn btn-danger" id="exit_message_kill_and_exit">杀死极域并退出</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="text/tiscript">
+        const body = $(body);
+        var currentPage = "home";
+        var radarTotalCount = 0;
+
+        const pageMeta = {
+            "home":     ["概览与雷达", "极域连接透视、教师端动作雷达与一键脱控"],
+            "protect":  ["防护策略", "广播窗口、远程键鼠与命令拦截配置"],
+            "monitor":  ["屏幕伪装", "选择反监视模式（黑屏屏蔽或发送指定伪造图片）"],
+            "identity": ["身份伪装", "自定义上报的设备名、用户名、MAC 与运行清单屏蔽"],
+            "tools":    ["实用工具", "密码读取、网络解锁、进程强杀与电源管理"],
+            "network":  ["局域网测控", "在线主机扫描、端口探测与协议指令测试"],
+            "settings": ["高级设置", "控制器、窗口外观与全局快捷键（改动即时生效）"],
+            "engine":   ["底层与驱动", "内核驱动、模块注入与进程结束参数（改动即时生效）"],
+            "console":  ["控制台日志", "实时日志输出与调试指令终端"],
+            "about":    ["帮助与关于", "jiyu byebye 使用文档、二开溯源与免责声明"]
+        };
+
+        function populateKeySelect(sel) {
+            var box = sel.$(popup) || sel;
+            for(var c = 65; c <= 90; c++) {
+                var ch = String.fromCharCode(c);
+                box.$append(<option value={c.toString()}>{ch}</option>);
+            }
+            for(var n = 48; n <= 57; n++) {
+                var chn = String.fromCharCode(n);
+                box.$append(<option value={n.toString()}>{chn}</option>);
+            }
+            for(var f = 1; f <= 12; f++) {
+                box.$append(<option value={(111 + f).toString()}>F{f}</option>);
+            }
+        }
+
+        function decodeHotkeyToUi(code, cbCtrl, cbAlt, cbShift, selKey) {
+            var mod = (code >> 8) & 0xFF;
+            var vk = code & 0xFF;
+            cbCtrl.value = (mod & 0x02) != 0;
+            cbAlt.value = (mod & 0x04) != 0;
+            cbShift.value = (mod & 0x01) != 0;
+            selKey.value = vk.toString();
+        }
+
+        function encodeUiToHotkey(cbCtrl, cbAlt, cbShift, selKey) {
+            var mod = 0;
+            if(cbCtrl.value) mod |= 0x02;
+            if(cbAlt.value) mod |= 0x04;
+            if(cbShift.value) mod |= 0x01;
+            var vk = selKey.value ? selKey.value.toString().toInteger(68) : 68;
+            return (mod << 8) | (vk & 0xFF);
+        }
+
+        function switchPage(pageId) {
+            if(!pageMeta[pageId]) return;
+            currentPage = pageId;
+            for(var nav in $$(.nav-item)) nav.attributes.removeClass("active");
+            for(var pg in $$(.page)) pg.attributes.removeClass("active");
+
+            var targetNav = self.select("#nav_" + pageId);
+            var targetPg = self.select("#page_" + pageId);
+            if(targetNav) targetNav.attributes.addClass("active");
+            if(targetPg) targetPg.attributes.addClass("active");
+
+            $(#header_page_title).text = pageMeta[pageId][0];
+            $(#header_page_sub).text = pageMeta[pageId][1];
+
+            if(pageId == "network") {
+                var netInfo = view.getNetworkInfo();
+                if(netInfo && netInfo.localIps) {
+                    $(#net_local_ips).text = netInfo.localIps.replace(/\n/g, "  |  ");
+                }
+            } else if(pageId == "identity") {
+                refreshSystemIdentityUi();
+            } else if(pageId == "home") {
+                view.refreshConnInfo();
+            }
+        }
+
+        function showWindow() {
+            body.onAnimationEnd = function() {};
+            if(!body.attributes.hasClass("shown"))
+                body.attributes.addClass("shown");
+        }
+
+        function showFastTip(text) {
+            var tip = $(#tooltip_fast);
+            tip.html = text;
+            tip.attributes.addClass("shown");
+            body.timer(3600ms, function() {
+                tip.attributes.removeClass("shown");
+            });
+        }
+        function closeFastTip() {
+            $(#tooltip_fast).attributes.removeClass("shown");
+        }
+
+        function showCommonMessage(title, text) {
+            $(#common_message_title).text = title;
+            $(#common_message_text).text = text;
+            $(#modal_common).attributes.addClass("shown");
+        }
+        function showExitMessage() {
+            $(#modal_exit).attributes.addClass("shown");
+        }
+        function close_cmds_tip() {}
+
+        function onStateUpdate(stateKey, textMain, textMore, protectStat, workerRunning) {
+            var card = $(#status_card);
+            card.attributes.removeClass("state-work");
+            card.attributes.removeClass("state-warn");
+            card.attributes.removeClass("state-notwork");
+
+            var dot = $(#sidebar_state_dot);
+            dot.attributes.removeClass("ok");
+            dot.attributes.removeClass("warn");
+            dot.attributes.removeClass("idle");
+
+            if(stateKey == "controlled" || stateKey == "unlocked") {
+                card.attributes.addClass("state-work");
+                dot.attributes.addClass("ok");
+                $(#sidebar_state_text).text = stateKey == "unlocked" ? "已控制并解锁" : "已控制极域";
+            } else if(stateKey == "warn" || stateKey == "failed" || stateKey == "stopped") {
+                card.attributes.addClass("state-warn");
+                dot.attributes.addClass("warn");
+                $(#sidebar_state_text).text = stateKey == "stopped" ? "控制器已暂停" : "控制异常";
+            } else {
+                card.attributes.addClass("state-notwork");
+                dot.attributes.addClass("idle");
+                $(#sidebar_state_text).text = stateKey == "not_run" ? "极域未运行" : "未找到极域";
+            }
+
+            $(#status_text_main).text = textMain;
+            $(#status_text_more).html = textMore;
+
+            if(protectStat == 0) $(#status_protect).text = "未受极域控制";
+            else if(protectStat == 1) $(#status_protect).text = "防护状态异常";
+            else $(#status_protect).text = "已开启全面防护";
+
+            var pill = $(#btn_worker_pill);
+            var btnToggle = $(#btn_toggle_worker);
+            $(#check_worker_enabled).value = workerRunning;
+            if(workerRunning) {
+                pill.text = "控制器运行中";
+                pill.attributes.addClass("running");
+                pill.attributes.removeClass("stopped");
+                btnToggle.text = "暂停控制器";
+            } else {
+                pill.text = "控制器已暂停";
+                pill.attributes.removeClass("running");
+                pill.attributes.addClass("stopped");
+                btnToggle.text = "启动控制器";
+            }
+        }
+
+        function onStudentMainUpdate(running, fullPath, pid) {
+            if(running) {
+                $(#home_run_state).text = "正在运行";
+                $(#status_jiyu_pid).text = pid.toString();
+                $(#btn_kill).style["display"] = "inline-block";
+                $(#btn_restart).style["display"] = "none";
+            } else {
+                $(#home_run_state).text = "未运行";
+                $(#status_jiyu_pid).text = "-";
+                $(#btn_kill).style["display"] = "none";
+                $(#btn_restart).style["display"] = "inline-block";
+            }
+            $(#status_jiyu_path).text = (fullPath && fullPath.length > 0) ? fullPath : "未找到极域电子教室";
+        }
+
+        function onLockStatusChanged(locked) {
+            var b = $(#badge_lock_state);
+            if(locked) {
+                b.text = "检测到广播/锁定";
+                b.attributes.addClass("warn");
+            } else {
+                b.text = "广播未激活";
+                b.attributes.removeClass("warn");
+            }
+        }
+
+        function onJiYuConnUpdate(teacherIp, displayName, locked, monMode, controlAllowed, hideApps, hideWebs) {
+            var ipTxt = teacherIp || "未检测到频道";
+            var nameTxt = displayName || "-";
+            $(#conn_teacher_ip).text = ipTxt;
+            $(#conn_display_name).text = nameTxt;
+            $(#tile_teacher_ip).attributes["title"] = ipTxt;
+            $(#tile_display_name).attributes["title"] = nameTxt;
+
+            var monStr = "允许";
+            if(monMode == "black") monStr = "黑屏";
+            else if(monMode == "fake") monStr = "伪造";
+            else if(monMode == "unknown") monStr = "未连";
+
+            var ctrlStr = controlAllowed ? "允许" : "禁止";
+            var polTxt = (monMode == "unknown") ? "-" : (monStr + " / " + ctrlStr);
+            $(#conn_policy_state).text = polTxt;
+            $(#tile_policy_state).attributes["title"] = "屏幕监视: " + monStr + " | 远程键鼠: " + ctrlStr;
+
+            if(monMode == "unknown") {
+                $(#conn_privacy_state).text = "-";
+                $(#tile_privacy_state).attributes["title"] = "-";
+            } else {
+                var p1 = hideApps ? "已隐" : "可见";
+                var p2 = hideWebs ? "已隐" : "可见";
+                var privTxt = p1 + " / " + p2;
+                $(#conn_privacy_state).text = privTxt;
+                $(#tile_privacy_state).attributes["title"] = "运行程序: " + p1 + " | 浏览网页: " + p2;
+            }
+            onLockStatusChanged(locked);
+        }
+
+        function onRadarEvent(eventType, detail) {
+            var list = $(#radar_list);
+            var emptyHint = $(#radar_empty_hint);
+            if(emptyHint) emptyHint.style["display"] = "none";
+
+            var now = new Date();
+            function pad2(n) { return n < 10 ? ("0" + n) : n.toString(); }
+            var timeStr = pad2(now.hour) + ":" + pad2(now.minute) + ":" + pad2(now.second);
+
+            var tagText = "系统事件";
+            var cls = "radar-item";
+            if(eventType == "screen") { tagText = "屏幕监视"; cls += " warn"; }
+            else if(eventType == "control") { tagText = "键鼠远控"; cls += " danger"; }
+            else if(eventType == "applist") { tagText = "查进程表"; cls += " warn"; }
+            else if(eventType == "weblist") { tagText = "查网页史"; cls += " warn"; }
+            else if(eventType == "runop") { tagText = "远程运行"; cls += " danger"; }
+            else if(eventType == "power") { tagText = "电源指令"; cls += " danger"; }
+            else if(eventType == "lock") { tagText = "广播锁定"; cls += " ok"; }
+
+            var el = Element.create(<div class={cls}><span class="radar-time">{timeStr}</span><span class="radar-tag">{tagText}</span><span class="radar-msg">{detail}</span></div>);
+            list.insert(el, 0);
+            while(list.length > 60) {
+                list[list.length - 1].remove();
+            }
+
+            radarTotalCount++;
+            var badge = $(#badge_radar_count);
+            badge.text = radarTotalCount + " 条记录";
+            badge.attributes.addClass("warn");
+
+            if($(#check_radar_toast).value && currentPage != "home" && eventType != "screen") {
+                showFastTip("[动作雷达] " + detail);
+            }
+        }
+
+        function onShutdownTick(sec) {
+            var badge = $(#shut_countdown);
+            if(sec > 0) {
+                badge.text = "剩余 " + sec + " 秒后关机";
+                badge.style["display"] = "inline-block";
+            } else {
+                badge.style["display"] = "none";
+            }
+        }
+
+        function onUdpPortDetected(port, errMsg) {
+            if(port > 0) {
+                $(#udp_port).value = port;
+                showFastTip("已检测到极域端口：" + port);
+            } else {
+                showFastTip(errMsg);
+            }
+        }
+
+        function onUdpSendResult(text) {
+            var list = $(#udp_result_list);
+            var item = list.$append(<div>{text}</div>);
+            item.scrollToView();
+        }
+
+        function updateFakeImagePreview(path) {
+            var img = $(#fake_img_preview);
+            var empty = $(#fake_preview_empty);
+            if(path && path.length > 0) {
+                var url = "file:///" + path.replace(/\\/g, "/");
+                img.attributes["src"] = url;
+                img.style["display"] = "inline-block";
+                empty.style["display"] = "none";
+            } else {
+                img.attributes["src"] = "";
+                img.style["display"] = "none";
+                empty.style["display"] = "inline-block";
+            }
+        }
+
+        function setMonitorModeUi(mode) {
+            $(#radio_mon_allow).value = (mode == "allow");
+            $(#radio_mon_black).value = (mode == "black");
+            $(#radio_mon_fake).value  = (mode == "fake");
+
+            $(#card_mon_allow).attributes.removeClass("selected");
+            $(#card_mon_black).attributes.removeClass("selected");
+            $(#card_mon_fake).attributes.removeClass("selected");
+
+            var badge = $(#badge_monitor_mode);
+            if(mode == "allow") {
+                $(#card_mon_allow).attributes.addClass("selected");
+                badge.text = "允许监视";
+                badge.attributes.removeClass("warn");
+            } else if(mode == "fake") {
+                $(#card_mon_fake).attributes.addClass("selected");
+                badge.text = "伪造图片模式";
+                badge.attributes.addClass("warn");
+            } else {
+                $(#card_mon_black).attributes.addClass("selected");
+                badge.text = "黑屏屏蔽模式";
+                badge.attributes.addClass("warn");
+            }
+        }
+
+        function getMonitorModeUi() {
+            if($(#radio_mon_allow).value) return "allow";
+            if($(#radio_mon_fake).value) return "fake";
+            return "black";
+        }
+
+        function refreshSystemIdentityUi() {
+            var info = view.getSystemIdentityInfo();
+            if(info) {
+                $(#real_comp_name).text = (info.computerName && info.computerName.length > 0) ? info.computerName : "-";
+                $(#real_user_name).text = (info.userName && info.userName.length > 0) ? info.userName : "-";
+                $(#real_mac_addr).text  = (info.macAddress && info.macAddress.length > 0) ? info.macAddress : "-";
+                $(#real_local_ip).text  = (info.localIps && info.localIps.length > 0) ? info.localIps.replace(/\n/g, "  |  ") : "-";
+            }
+        }
+
+        function updateIdentityBadge() {
+            var cnt = 0;
+            if($(#check_spoof_name).value) cnt++;
+            if($(#check_spoof_user).value) cnt++;
+            if($(#check_spoof_mac).value) cnt++;
+            if($(#check_hide_applist).value) cnt++;
+            if($(#check_hide_weblist).value) cnt++;
+            var b = $(#badge_identity_state);
+            if(cnt > 0) {
+                b.text = "已开启 " + cnt + " 项伪装";
+                b.attributes.addClass("warn");
+            } else {
+                b.text = "未启用伪装";
+                b.attributes.removeClass("warn");
+            }
+        }
+
+        function applySettingsFromHost(s) {
+            if(!s) return;
+            $(#check_allow_top).value = s.allowTop;
+            $(#check_auto_include_full).value = s.autoIncludeFullWindow;
+            $(#check_hide_virus_wnd).value = s.doNotShowVirusWindow;
+            $(#input_fake_image).value = s.fakeMonitorImage || "";
+            updateFakeImagePreview(s.fakeMonitorImage || "");
+            if(s.allowMonitor) setMonitorModeUi("allow");
+            else if(s.fakeMonitor) setMonitorModeUi("fake");
+            else setMonitorModeUi("black");
+
+            $(#check_spoof_name).value = s.spoofDeviceNameEnabled;
+            $(#input_spoof_name).value = s.spoofDeviceName || "";
+            $(#check_spoof_user).value = s.spoofUserNameEnabled;
+            $(#input_spoof_user).value = s.spoofUserName || "";
+            $(#check_spoof_mac).value  = s.spoofMacEnabled;
+            $(#input_spoof_mac).value  = s.spoofMac || "";
+            $(#check_hide_applist).value = s.hideAppList;
+            $(#check_hide_weblist).value = s.hideWebList;
+            updateIdentityBadge();
+
+            $(#check_allow_control).value = s.allowControl;
+            $(#check_allow_op).value = s.allowOp;
+            $(#check_band_op).value = s.bandOp;
+            $(#check_probit_terminate_process).value = s.prohibitKillProcess;
+            $(#check_probit_close_window).value = s.prohibitCloseWindow;
+            $(#check_auto_force_kill).value = s.autoForceKill;
+            $(#check_force_disable_watchdog).value = s.forceDisableWatchDog;
+
+            $(#check_worker_enabled).value = s.workerRunning;
+            $(#check_force_current_dir).value = s.forceInstallInCurrentDir;
+            $(#check_no_tray).value = s.doNotShowTrayIcon;
+            $(#check_topmost).value = s.topMost;
+            if(s.topMost) $(#btn_top).attributes.addClass("active");
+            else $(#btn_top).attributes.removeClass("active");
+
+            $(#check_disable_driver).value = s.disableDriver;
+            $(#check_self_protect).value = s.selfProtect;
+            if(s.is64Bit) {
+                $(#check_disable_driver).state.disabled = true;
+                $(#check_self_protect).state.disabled = true;
+                $(#driver_os_hint).text = "当前为 64 位系统，内核驱动功能已自动禁用";
+            } else {
+                $(#check_disable_driver).state.disabled = false;
+                $(#check_self_protect).state.disabled = false;
+                $(#driver_os_hint).text = "当前为 32 位系统，可使用内核驱动防护与强杀";
+            }
+
+            $(#badge_driver_state).text = s.driverLoaded ? "驱动已加载" : "驱动未加载";
+            $(#sel_inject_mode).value = s.injectMode;
+            $(#sel_kill_mode).value = s.killProcess;
+            $(#input_ck_interval).value = s.ckInterval;
+            $(#check_inject_master).value = s.injectMasterHelper;
+            $(#check_inject_prochelper64).value = s.injectProcHelper64;
+
+            decodeHotkeyToUi(s.hotKeyShowHide, $(#hk_show_ctrl), $(#hk_show_alt), $(#hk_show_shift), $(#hk_show_key));
+            decodeHotkeyToUi(s.hotKeyFakeFull, $(#hk_full_ctrl), $(#hk_full_alt), $(#hk_full_shift), $(#hk_full_key));
+
+            var verText = s.version ? s.version.toString() : "V2";
+            if(verText.indexOf("V") != 0 && verText.indexOf("v") != 0) verText = "V" + verText;
+            $(#sidebar_version).text = verText;
+            $(#about_version_tag).text = "版本 " + verText;
+            $(#about_app_path).text = s.appPath;
+            $(#about_ini_path).text = s.iniPath;
+            $(#about_os_arch).text = s.is64Bit ? "64 位 Windows (x64)" : "32 位 Windows (x86)";
+            onShutdownTick(s.autoShutSec);
+        }
+
+        function collectSettingsPayload() {
+            var monMode = getMonitorModeUi();
+            var allowMon = (monMode == "allow");
+            var fakeMon = (monMode == "fake");
+            var ck = ($(#input_ck_interval).value || "3100").toString().toInteger(3100);
+            if(ck < 1000 || ck > 10000) {
+                ck = 3100;
+                $(#input_ck_interval).value = 3100;
+            }
+            return {
+                allowTop: $(#check_allow_top).value,
+                autoIncludeFullWindow: $(#check_auto_include_full).value,
+                doNotShowVirusWindow: $(#check_hide_virus_wnd).value,
+                allowMonitor: allowMon,
+                fakeMonitor: fakeMon,
+                fakeMonitorImage: $(#input_fake_image).value || "",
+                spoofDeviceNameEnabled: $(#check_spoof_name).value,
+                spoofDeviceName: $(#input_spoof_name).value || "",
+                spoofUserNameEnabled: $(#check_spoof_user).value,
+                spoofUserName: $(#input_spoof_user).value || "",
+                spoofMacEnabled: $(#check_spoof_mac).value,
+                spoofMac: $(#input_spoof_mac).value || "",
+                hideAppList: $(#check_hide_applist).value,
+                hideWebList: $(#check_hide_weblist).value,
+                allowControl: $(#check_allow_control).value,
+                allowOp: $(#check_allow_op).value,
+                bandOp: $(#check_band_op).value,
+                prohibitKillProcess: $(#check_probit_terminate_process).value,
+                prohibitCloseWindow: $(#check_probit_close_window).value,
+                autoForceKill: $(#check_auto_force_kill).value,
+                forceDisableWatchDog: $(#check_force_disable_watchdog).value,
+
+                forceInstallInCurrentDir: $(#check_force_current_dir).value,
+                doNotShowTrayIcon: $(#check_no_tray).value,
+                topMost: $(#check_topmost).value,
+
+                disableDriver: $(#check_disable_driver).value,
+                selfProtect: $(#check_self_protect).value,
+                injectMode: $(#sel_inject_mode).value,
+                killProcess: $(#sel_kill_mode).value,
+                ckInterval: ck,
+                injectMasterHelper: $(#check_inject_master).value,
+                injectProcHelper64: $(#check_inject_prochelper64).value,
+
+                hotKeyShowHide: encodeUiToHotkey($(#hk_show_ctrl), $(#hk_show_alt), $(#hk_show_shift), $(#hk_show_key)),
+                hotKeyFakeFull: encodeUiToHotkey($(#hk_full_ctrl), $(#hk_full_alt), $(#hk_full_shift), $(#hk_full_key))
+            };
+        }
+
+        // Event Bindings
+        self.on("click", ".nav-item", function() {
+            switchPage(this.attributes["data-page"]);
+            return true;
+        });
+
+        self.on("click", "#btn_min", function() {
+            body.onAnimationEnd = function() {
+                view.state = View.WINDOW_MINIMIZED;
+                body.attributes.removeClass("minize");
+            };
+            body.attributes.addClass("minize");
+            return true;
+        });
+
+        self.on("click", "#btn_close", function() {
+            view.exitClick();
+            return true;
+        });
+
+        self.on("click", "#btn_top", function() {
+            var top = view.toggleTopMost();
+            $(#check_topmost).value = top;
+            if(top) this.attributes.addClass("active");
+            else this.attributes.removeClass("active");
+            showFastTip(top ? "窗口已置顶" : "已取消窗口置顶");
+            return true;
+        });
+
+        self.on("click", "#btn_worker_pill", function() { view.toggleWorker(); return true; });
+        self.on("click", "#btn_toggle_worker", function() { view.toggleWorker(); return true; });
+        self.on("change", "#check_worker_enabled", function() {
+            view.toggleWorker();
+            showFastTip(this.value ? "控制器已启动" : "控制器已暂停");
+            return true;
+        });
+        self.on("click", "#btn_kill", function() { view.killJiYu(); return true; });
+        self.on("click", "#btn_restart", function() { view.rerunJiYu(); return true; });
+        self.on("click", "#btn_fake_full", function() { view.switchFakeFull(); return true; });
+        self.on("click", "#btn_hide_tray", function() { view.hideToTray(); return true; });
+        self.on("click", "#btn_locate_jiyu", function() { view.locateJiYu(); return true; });
+        self.on("click", "#btn_refresh_conn", function() {
+            view.refreshConnInfo();
+            showFastTip("已请求同步极域连接状态");
+            return true;
+        });
+        self.on("click", "#btn_clear_radar", function() {
+            var list = $(#radar_list);
+            list.clear();
+            list.$append(<div class="radar-empty" id="radar_empty_hint">雷达已清空，继续监听教师端动作...</div>);
+            radarTotalCount = 0;
+            var badge = $(#badge_radar_count);
+            badge.text = "0 条记录";
+            badge.attributes.removeClass("warn");
+            return true;
+        });
+
+        // Protect, Monitor & Instant Settings
+        self.on("click", ".radio-card", function() {
+            setMonitorModeUi(this.attributes["data-mode"]);
+            return true;
+        });
+        self.on("change", "input[name='monitor_mode']", function() {
+            setMonitorModeUi(this.attributes["value"]);
+            return true;
+        });
+        self.on("click", "#btn_browse_fake_img", function() {
+            var p = view.browseFakeImage();
+            if(p && p.length > 0) {
+                $(#input_fake_image).value = p;
+                updateFakeImagePreview(p);
+                setMonitorModeUi("fake");
+            }
+            return true;
+        });
+        self.on("click", "#btn_clear_fake_img", function() {
+            $(#input_fake_image).value = "";
+            updateFakeImagePreview("");
+            return true;
+        });
+        self.on("click", "#btn_save_monitor", function() {
+            var mode = getMonitorModeUi();
+            if(mode == "fake" && (!$(#input_fake_image).value || $(#input_fake_image).value.length == 0)) {
+                showFastTip("请先选择一张用于伪造屏幕的图片！");
+                return true;
+            }
+            view.saveAllSettings(collectSettingsPayload());
+            return true;
+        });
+        self.on("click", "#btn_reset_monitor", function() {
+            var s = view.resetDefaultSettings();
+            applySettingsFromHost(s);
+            return true;
+        });
+
+        // Identity Spoof Page
+        function validateIdentityInputs() {
+            if($(#check_spoof_name).value) {
+                var n = ($(#input_spoof_name).value || "").trim();
+                if(n.length == 0) {
+                    showFastTip("请填写自定义设备名，或取消勾选“伪装设备名”");
+                    return false;
+                }
+            }
+            if($(#check_spoof_user).value) {
+                var u = ($(#input_spoof_user).value || "").trim();
+                if(u.length == 0) {
+                    showFastTip("请填写自定义用户名，或取消勾选“伪装系统登录用户名”");
+                    return false;
+                }
+            }
+            if($(#check_spoof_mac).value) {
+                var m = ($(#input_spoof_mac).value || "").replace(/[:\-\s]/g, "");
+                if(!/^[0-9a-fA-F]{12}$/.test(m)) {
+                    showFastTip("物理地址格式无效，请输入 12 位十六进制字符（如 02-1A-2B-3C-4D-5E）");
+                    return false;
+                }
+            }
+            return true;
+        }
+        self.on("click", "#btn_refresh_identity", function() {
+            refreshSystemIdentityUi();
+            showFastTip("已刷新本机系统信息");
+            return true;
+        });
+        self.on("click", "#btn_gen_dev_name", function() {
+            var num = 1 + (Math.random() * 60).toInteger();
+            var pad = num < 10 ? ("0" + num) : num.toString();
+            $(#input_spoof_name).value = "PC-ROOM-" + pad;
+            $(#check_spoof_name).value = true;
+            updateIdentityBadge();
+            return true;
+        });
+        self.on("click", "#btn_gen_user_name", function() {
+            var idx = 1 + (Math.random() * 99).toInteger();
+            $(#input_spoof_user).value = "Student" + idx;
+            $(#check_spoof_user).value = true;
+            updateIdentityBadge();
+            return true;
+        });
+        self.on("click", "#btn_gen_mac", function() {
+            function hex2(v) {
+                var h = v.toString(16).toUpperCase();
+                return h.length < 2 ? ("0" + h) : h;
+            }
+            var b0 = ((Math.random() * 256).toInteger() & 0xFC) | 0x02;
+            var parts = [hex2(b0)];
+            for(var i = 0; i < 5; i++) parts.push(hex2((Math.random() * 256).toInteger() & 0xFF));
+            $(#input_spoof_mac).value = parts.join("-");
+            $(#check_spoof_mac).value = true;
+            updateIdentityBadge();
+            return true;
+        });
+        self.on("change", "#check_spoof_name, #check_spoof_user, #check_spoof_mac, #check_hide_applist, #check_hide_weblist", function() {
+            updateIdentityBadge();
+            return true;
+        });
+        self.on("click", "#btn_save_identity", function() {
+            if(!validateIdentityInputs()) return true;
+            updateIdentityBadge();
+            view.saveAllSettings(collectSettingsPayload());
+            return true;
+        });
+        self.on("click", "#btn_save_restart_identity", function() {
+            if(!validateIdentityInputs()) return true;
+            updateIdentityBadge();
+            view.saveAllSettings(collectSettingsPayload());
+            view.restartJiYu();
+            return true;
+        });
+        self.on("click", "#btn_reset_identity", function() {
+            var s = view.resetDefaultSettings();
+            applySettingsFromHost(s);
+            return true;
+        });
+
+        self.on("click", "#btn_save_protect", function() {
+            view.saveAllSettings(collectSettingsPayload());
+            return true;
+        });
+        self.on("click", "#btn_reset_protect", function() {
+            var s = view.resetDefaultSettings();
+            applySettingsFromHost(s);
+            return true;
+        });
+
+        // Instant auto-save & apply for Advanced Settings and Low-Level Engine pages
+        self.on("change", ".instant-setting", function() {
+            if(this.attributes["id"] == "check_worker_enabled") return true;
+            var p = collectSettingsPayload();
+            view.saveAllSettings(p);
+            if(p.topMost) $(#btn_top).attributes.addClass("active");
+            else $(#btn_top).attributes.removeClass("active");
+            return true;
+        });
+
+        self.on("click", "#btn_reset_settings", function() {
+            var s = view.resetDefaultSettings();
+            applySettingsFromHost(s);
+            return true;
+        });
+        self.on("click", "#btn_reset_engine", function() {
+            var s = view.resetDefaultSettings();
+            applySettingsFromHost(s);
+            return true;
+        });
+
+        // Tools Page
+        function handleReadPassword(mode) {
+            var res = view.readPassword(mode);
+            var box = $(#pwd_result_box);
+            var txt = $(#pwd_result_text);
+            var copyBtn = $(#btn_copy_pwd);
+            box.style["display"] = "block";
+            box.attributes.removeClass("success");
+            box.attributes.removeClass("warn");
+
+            if(res && res.ok) {
+                box.attributes.addClass("success");
+                if(res.empty) {
+                    txt.text = "读取成功：当前极域密码为空（未设置密码）";
+                    copyBtn.style["display"] = "none";
+                } else {
+                    txt.text = "读取成功，密码为：" + res.password;
+                    copyBtn.attributes["data-pwd"] = res.password;
+                    copyBtn.style["display"] = "inline-block";
+                }
+            } else {
+                box.attributes.addClass("warn");
+                txt.text = "读取失败：未检测到对应版本的极域密码键值";
+                copyBtn.style["display"] = "none";
+            }
+        }
+        self.on("click", "#btn_pwd_decrypt", function() { handleReadPassword(1); return true; });
+        self.on("click", "#btn_pwd_legacy", function() { handleReadPassword(0); return true; });
+        self.on("click", "#btn_copy_pwd", function() {
+            var p = this.attributes["data-pwd"];
+            if(p) view.copyText(p);
+            return true;
+        });
+
+        self.on("click", "#btn_unload_netfilter", function() { view.unloadNetFilter(); return true; });
+
+        self.on("click", "#btn_find_proc", function() {
+            var pname = $(#tool_proc_name).value;
+            var pid = view.findProcess(pname);
+            if(pid > 0) {
+                $(#tool_find_res).text = "找到进程号: " + pid;
+                $(#tool_proc_pid).value = pid;
+            } else {
+                $(#tool_find_res).text = "未找到该进程";
+            }
+            return true;
+        });
+        self.on("click", "#btn_kill_proc", function() {
+            var pid = ($(#tool_proc_pid).value || "0").toString().toInteger(0);
+            var force = $(#tool_kill_force).value;
+            if(pid <= 4) {
+                showFastTip("请输入有效的进程号（大于 4）");
+                return true;
+            }
+            view.killProcess(pid, force);
+            return true;
+        });
+
+        self.on("click", "#btn_op_boom", function() { view.runWorkerOp("boom"); return true; });
+        self.on("click", "#btn_op_quit", function() { view.runWorkerOp("quit"); return true; });
+        self.on("click", "#btn_op_unload_virus", function() { view.runWorkerOp("unload_virus"); return true; });
+
+        self.on("click", "#btn_pwr_shutdown", function() { view.powerAction("shutdown", 0); return true; });
+        self.on("click", "#btn_pwr_reboot", function() { view.powerAction("reboot", 0); return true; });
+        self.on("click", "#btn_pwr_kshutdown", function() { view.powerAction("kshutdown", 0); return true; });
+        self.on("click", "#btn_pwr_kreboot", function() { view.powerAction("kreboot", 0); return true; });
+        self.on("click", "#btn_shut_start", function() {
+            var sec = ($(#tool_shut_sec).value || "60").toString().toInteger(60);
+            if(sec <= 0) { showFastTip("请输入大于 0 的秒数"); return true; }
+            var left = view.powerAction("timer", sec);
+            onShutdownTick(left);
+            return true;
+        });
+        self.on("click", "#btn_shut_cancel", function() {
+            view.powerAction("timer", -1);
+            onShutdownTick(0);
+            return true;
+        });
+
+        // Network Page
+        self.on("click", "#btn_net_detect_port", function() { view.checkUdpPort(); return true; });
+        self.on("click", "#btn_net_scan_ip", function() { view.openScanIpWindow(); return true; });
+
+        self.on("click", "#btn_udp_send_msg", function() {
+            view.sendQuickUdp("msg", $(#udp_ip).value, ($(#udp_port).value || "4705").toString().toInteger(4705), $(#udp_msg).value);
+            return true;
+        });
+        self.on("click", "#btn_udp_send_cmd", function() {
+            view.sendQuickUdp("cmd", $(#udp_ip).value, ($(#udp_port).value || "4705").toString().toInteger(4705), $(#udp_cmd).value);
+            return true;
+        });
+        self.on("click", "#btn_udp_shutdown", function() {
+            view.sendQuickUdp("shutdown", $(#udp_ip).value, ($(#udp_port).value || "4705").toString().toInteger(4705), "");
+            return true;
+        });
+        self.on("click", "#btn_udp_reboot", function() {
+            view.sendQuickUdp("reboot", $(#udp_ip).value, ($(#udp_port).value || "4705").toString().toInteger(4705), "");
+            return true;
+        });
+
+        // Driver actions
+        self.on("click", "#btn_drv_load", function() {
+            var loaded = view.driverAction("load");
+            $(#badge_driver_state).text = loaded ? "驱动已加载" : "驱动未加载";
+            return true;
+        });
+        self.on("click", "#btn_drv_unload", function() {
+            var loaded = view.driverAction("unload");
+            $(#badge_driver_state).text = loaded ? "驱动已加载" : "驱动未加载";
+            return true;
+        });
+
+        // Console Page
+        self.on("click", "#link_runcmd", function() {
+            view.runCommand($(#input_cmd).value);
+            return true;
+        });
+        self.on("keydown", "#input_cmd", function(evt) {
+            if(evt.keyCode == Event.VK_RETURN) {
+                view.runCommand(this.value);
+                return true;
+            }
+        });
+        self.on("click", "#btn_clear_log", function() {
+            $(#status_area).clear();
+            return true;
+        });
+        self.on("click", ".cmd-chip", function() {
+            var c = this.attributes["data-cmd"];
+            var runNow = this.attributes["data-run"] == "1";
+            if(runNow) view.runCommand(c);
+            else {
+                $(#input_cmd).value = c;
+                $(#input_cmd).state.focus = true;
+            }
+            return true;
+        });
+
+        // About & Modals
+        self.on("click", "#link_help", function() { view.openHelpWindow(); return true; });
+        self.on("click", "#btn_github", function() { view.toGithub(); return true; });
+        self.on("click", "#link_v2_repo", function() { view.toGithub(); return true; });
+        self.on("click", "#link_upstream", function() { view.toUpstream(); return true; });
+        self.on("click", "#link_uninstall", function() { view.uninstallApp(); return true; });
+        self.on("click", "#btn_about_safe_exit", function() { showExitMessage(); return true; });
+        self.on("click", "#btn_safe_exit_side", function() { showExitMessage(); return true; });
+
+        self.on("click", "#common_message_close", function() { $(#modal_common).attributes.removeClass("shown"); return true; });
+        self.on("click", "#exit_message_close", function() { $(#modal_exit).attributes.removeClass("shown"); return true; });
+        self.on("click", "#exit_message_kill_and_exit", function() {
+            $(#modal_exit).attributes.removeClass("shown");
+            view.powerAction("kill_exit", 0);
+            return true;
+        });
+        self.on("click", "#exit_message_end_ctl_and_exit", function() {
+            $(#modal_exit).attributes.removeClass("shown");
+            view.powerAction("detach_exit", 0);
+            return true;
+        });
+        self.on("click", "#tooltip_fast", function() { closeFastTip(); return true; });
+
+        function runInspector() {
+            if(!view.inspectorIsPresent())
+                System.exec(System.home("inspector.exe"));
+            $(body).timer(500ms, function() {
+                if(var connectToInspector = view.connectToInspector)
+                    connectToInspector($(html));
+            });
+        }
+
+        function self.ready() {
+            populateKeySelect($(#hk_show_key));
+            populateKeySelect($(#hk_full_key));
+            body.timer(1ms, :: this.attributes.addClass("shown"));
+            view.docunmentComplete();
+            $(body).timer(420ms, function() {
+                var ld = $(#startup_loader);
+                if(ld) {
+                    ld.attributes.addClass("hidden");
+                    $(body).timer(240ms, function() {
+                        if(ld) ld.style["display"] = "none";
+                    });
+                }
+            });
+        }
+
+        // Draggable window via titlebar or sidebar brand area
+        function movable() {
+            var xoff, yoff;
+            var dragging = false;
+
+            function doDrag() {
+                while(dragging) view.doEvent();
+            }
+            function isDragTarget(t) {
+                if(!t) return false;
+                var dragArea = $(#title-area);
+                var brandArea = $(#sidebar_brand);
+                return t === dragArea || t.parent === dragArea ||
+                       t === brandArea || t.parent === brandArea || (t.parent && t.parent.parent === brandArea);
+            }
+            function onMouseDown(evt) {
+                if(!isDragTarget(evt.target)) return false;
+                xoff = evt.x;
+                yoff = evt.y;
+                dragging = true;
+                view.root.capture(true);
+                doDrag();
+                return true;
+            }
+            function onMouseMove(evt) {
+                if(dragging) {
+                    view.move(evt.xScreen - xoff, evt.yScreen - yoff, true);
+                    return true;
+                }
+                return false;
+            }
+            function stopDrag() {
+                if(dragging) {
+                    dragging = false;
+                    view.root.capture(false);
+                    return true;
+                }
+                return false;
+            }
+            view.root.subscribe(onMouseDown, Event.MOUSE, Event.MOUSE_DOWN);
+            view.root.subscribe(function(evt){ return stopDrag(); }, Event.MOUSE, Event.MOUSE_UP);
+            view.root.subscribe(onMouseMove, Event.MOUSE, Event.MOUSE_MOVE);
+            view.root.subscribe(function(evt){ if(evt.keyCode == Event.VK_ESCAPE) return stopDrag(); }, Event.KEY, Event.KEY_DOWN);
+        }
+        movable();
+    </script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+﻿<html>
+<head>
+    <title>扫描局域网在线主机</title>
+    <style>
+        html {
+            overflow: hidden;
+            background-color: #f4f6f9;
+        }
+        body {
+            font-family: "Microsoft YaHei UI", "Microsoft YaHei", Tahoma, sans-serif;
+            font-size: 13px;
+            color: #1e293b;
+            margin: 0;
+            padding: 14px 16px;
+            background-color: #f4f6f9;
+            flow: vertical;
+            height: *;
+        }
+        .card {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+        }
+        .row {
+            flow: horizontal;
+            vertical-align: middle;
+            border-spacing: 8px;
+            margin-bottom: 8px;
+        }
+        .row-label {
+            width: 68px;
+            font-size: 12px;
+            color: #475569;
+        }
+        input, select {
+            width: *;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 5px 8px;
+            font-size: 12px;
+            background-color: #ffffff;
+            color: #0f172a;
+        }
+        button {
+            border: 1px solid #2563eb;
+            border-radius: 6px;
+            padding: 6px 14px;
+            font-size: 12px;
+            font-weight: bold;
+            background-color: #2563eb;
+            color: #ffffff;
+            cursor: pointer;
+            white-space: nowrap;
+            width: max-content;
+        }
+        button:hover {
+            background-color: #1d4ed8;
+        }
+        button:disabled {
+            background-color: #94a3b8;
+            border-color: #94a3b8;
+            cursor: default;
+        }
+        .ip-list {
+            height: *;
+            overflow-y: scroll;
+            vertical-scrollbar: my-v-scrollbar;
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 12px;
+            user-select: text;
+        }
+        .ip-list div {
+            padding: 5px 6px;
+            border-bottom: 1px solid #f1f5f9;
+            flow: horizontal;
+            border-spacing: 10px;
+        }
+        .ip-list a {
+            color: #2563eb;
+            font-weight: bold;
+            text-decoration: underline;
+            cursor: pointer;
+            width: 120px;
+        }
+        .ip-list span {
+            color: #64748b;
+            width: *;
+        }
+        @set my-v-scrollbar {
+            .prev, .next { display: none; }
+            .base, .next-page, .prev-page { background: transparent; border: none; }
+            .slider { background: #cbd5e1; border-radius: 5px; }
+            .slider:hover { background: #94a3b8; }
+            .base { width: 8px; }
+            .corner { background: transparent; }
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="row">
+            <span class="row-label">本机网卡</span>
+            <select id="select_address"></select>
+        </div>
+        <div class="row">
+            <span class="row-label">起始 IP</span>
+            <input id="input_start_add" placeholder="例如 192.168.1.0" />
+        </div>
+        <div class="row">
+            <span class="row-label">结束 IP</span>
+            <input id="input_end_add" placeholder="例如 192.168.1.255" />
+        </div>
+        <div class="row" style="margin-bottom:0;">
+            <button id="btn_refresh_ip_list">开始扫描在线主机</button>
+            <span style="font-size:11px; color:#64748b;">点击扫描出的 IP 地址即可复制</span>
+        </div>
+    </div>
+
+    <div class="ip-list" id="ip_list">
+        <div>请点击上方按钮开始扫描局域网内在线主机 IP</div>
+    </div>
+
+    <script type="text/tiscript">
+        function self.ready()
+        {
+            view.docunmentComplete();
+        }
+    </script>
+</body>
+</html>
