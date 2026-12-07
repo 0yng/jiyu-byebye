@@ -11,6 +11,19 @@
 
 ---
 
+## 效果展示
+
+### 概览与雷达（首页）
+![概览与雷达](./xiaoguo/首页.png)
+
+### 防护策略
+![防护策略](./xiaoguo/防护.png)
+
+### 屏幕伪装
+![屏幕伪装](./xiaoguo/屏幕.png)
+
+---
+
 ## 直接运行成品
 
 仓库 `Release` 目录里已经放好了编译好的成品，**以管理员身份运行 `Release/JiYuByeBye.exe`** 即可使用（需要 `Release` 目录下的 `JiYuByeByeHooks.dll` 和 `sciter.dll` 在同一文件夹）。
